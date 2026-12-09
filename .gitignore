@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.env
+.env.local
+.env.*.local
+.venv/
+env/
+venv/
+
+# Database & Uploads
+database/*.db
+*.db
+!database/.gitkeep
+uploads/photos/*
+!uploads/photos/.gitkeep
+uploads/resumes/*
+!uploads/resumes/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

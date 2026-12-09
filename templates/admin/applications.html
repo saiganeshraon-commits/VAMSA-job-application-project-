@@ -1,0 +1,231 @@
+{% extends "admin/base_admin.html" %}
+
+{% block page_title %}VAMSA Candidate Applications Registry{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('admin.export_csv', status=selected_status) }}" class="btn btn-secondary btn-sm">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Export Filtered CSV
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filters Toolbar -->
+<section class="table-card admin-filter-card">
+  <form method="GET" action="{{ url_for('admin.applications_list') }}" class="admin-filter-form">
+    
+    <div class="admin-filter-field filter-search">
+      <label for="q" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 4px;">Search Records</label>
+      <input 
+        type="search" 
+        id="q" 
+        name="q" 
+        value="{{ selected_q }}" 
+        placeholder="Search by ID, name, email, mobile, or city..."
+        style="width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm);"
+      >
+    </div>
+
+    <div class="admin-filter-field filter-status">
+      <label for="status" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 4px;">Status</label>
+      <select id="status" name="status" style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); background: #fff;">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="admin-filter-field filter-qual">
+      <label for="qualification" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 4px;">Qualification</label>
+      <select id="qualification" name="qualification" style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); background: #fff;">
+        <option value="">All Qualifications</option>
+        {% for q_opt in qualifications %}
+          <option value="{{ q_opt }}" {% if selected_qual == q_opt %}selected{% endif %}>{{ q_opt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="admin-filter-field filter-type">
+      <label for="candidate_type" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 4px;">Candidate Type</label>
+      <select id="candidate_type" name="candidate_type" style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); background: #fff;">
+        <option value="">All Types</option>
+        <option value="Fresher" {% if selected_type == 'Fresher' %}selected{% endif %}>Fresher</option>
+        <option value="Experienced" {% if selected_type == 'Experienced' %}selected{% endif %}>Experienced</option>
+      </select>
+    </div>
+
+    <div class="admin-filter-field filter-sort">
+      <label for="sort" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 4px;">Sort Order</label>
+      <select id="sort" name="sort" style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); background: #fff;">
+        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+      </select>
+    </div>
+
+    <div class="admin-filter-actions">
+      <button type="submit" class="btn btn-primary btn-sm" style="padding: 9px 16px;">
+        Filter
+      </button>
+      {% if selected_q or selected_status or selected_qual or selected_type or selected_sort != 'newest' %}
+        <a href="{{ url_for('admin.applications_list') }}" class="btn btn-secondary btn-sm" style="padding: 9px 12px;">
+          Reset
+        </a>
+      {% endif %}
+    </div>
+
+  </form>
+</section>
+
+<!-- Applications Data Table Card -->
+<section class="table-card">
+  <div class="table-card-header">
+    <div style="font-size: var(--font-size-sm); font-weight: 600;">
+      Matching Applications: <span style="color: var(--color-primary);">{{ total_matching }}</span>
+    </div>
+    <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">
+      Page {{ page }} of {{ total_pages }}
+    </div>
+  </div>
+
+  <div class="table-responsive" tabindex="0" role="region" aria-label="Candidate Applications Registry">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Application ID</th>
+          <th>Candidate</th>
+          <th>Mobile</th>
+          <th>Location</th>
+          <th>Qualification</th>
+          <th>Type / Exp</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            <td data-label="Application ID" class="tabular-nums" style="font-weight: 600; color: var(--color-primary); font-size: var(--font-size-xs);">
+              {{ app.application_id }}
+            </td>
+            <td data-label="Candidate">
+              <div class="table-applicant-cell" style="display: flex; align-items: center; gap: 10px;">
+                <img src="{{ url_for('documents.view_photo', app_id=app.id) }}" alt="" class="applicant-thumb" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--color-border);" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="applicant-thumb-placeholder" style="display: none; width: 32px; height: 32px; border-radius: 50%; background: #E2E8F0; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #475569;">
+                  {{ app.full_name[:1] }}
+                </div>
+                <div>
+                  <div style="font-weight: 600; font-size: var(--font-size-sm);">{{ app.full_name }}</div>
+                  <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">{{ app.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td data-label="Mobile" class="tabular-nums" style="font-size: var(--font-size-xs);">
+              {{ app.mobile }}
+            </td>
+            <td data-label="Location" style="font-size: var(--font-size-xs); color: var(--color-text-main);">
+              {{ app.city }}, {{ app.state }}
+            </td>
+            <td data-label="Qualification" style="font-size: var(--font-size-xs); color: var(--color-text-main);">
+              {{ app.qualification }}{% if app.other_qualification %} ({{ app.other_qualification }}){% endif %}
+            </td>
+            <td data-label="Type / Exp">
+              {% if app.candidate_type == 'Fresher' %}
+                <span class="badge" style="background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; font-size: 11px;">Fresher</span>
+              {% else %}
+                <span class="badge" style="background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; font-size: 11px;">
+                  Exp ({{ app.experience_years }}y)
+                </span>
+              {% endif %}
+            </td>
+            <td data-label="Status">
+              <span class="badge badge-{{ app.application_status|lower|replace(' ', '-') }}">
+                {{ app.application_status }}
+              </span>
+            </td>
+            <td data-label="Submitted" class="tabular-nums" style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">
+              {{ (app.submitted_at|string)[:16] }}
+            </td>
+            <td data-label="Action">
+              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <a href="{{ url_for('admin.application_details', app_id=app.id) }}" class="btn btn-outline btn-sm">
+                  View
+                </a>
+                <button type="button" class="btn btn-danger btn-sm" style="padding: 4px 8px; font-size: 11px;"
+                        data-app-id="{{ app.id }}"
+                        data-app-code="{{ app.application_id }}"
+                        data-app-name="{{ app.full_name }}"
+                        onclick="confirmRowDelete(this)">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="9" class="table-empty-cell" style="text-align: center; padding: var(--space-8); color: var(--color-text-subtle);">
+              No applications match your selected filters.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination Controls -->
+  {% if total_pages > 1 %}
+    <div class="table-pagination">
+      <div>
+        {% if page > 1 %}
+          <a href="{{ url_for('admin.applications_list', page=page-1, q=selected_q, status=selected_status, qualification=selected_qual, candidate_type=selected_type, sort=selected_sort) }}" class="btn btn-secondary btn-sm">
+            &larr; Previous
+          </a>
+        {% endif %}
+      </div>
+
+      <div style="font-size: var(--font-size-xs); color: var(--color-text-muted);">
+        Showing page {{ page }} of {{ total_pages }}
+      </div>
+
+      <div>
+        {% if page < total_pages %}
+          <a href="{{ url_for('admin.applications_list', page=page+1, q=selected_q, status=selected_status, qualification=selected_qual, candidate_type=selected_type, sort=selected_sort) }}" class="btn btn-secondary btn-sm">
+            Next &rarr;
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Hidden Delete Application Form for Row Actions -->
+<form id="rowDeleteForm" method="POST" action="" style="display: none;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+
+{% block extra_js %}
+<script>
+  function confirmRowDelete(btn) {
+    var appId = btn.dataset.appId;
+    var appCode = btn.dataset.appCode;
+    var candidateName = btn.dataset.appName;
+    var confirmed = confirm(
+      "Permanently delete application " + appCode + " for " + candidateName + "?\n\n" +
+      "This action will permanently delete the application record from the database, purge status history, and remove uploaded documents from storage.\n\n" +
+      "The candidate account will NOT be affected.\n\n" +
+      "This action is permanent and cannot be undone."
+    );
+    if (confirmed) {
+      var form = document.getElementById('rowDeleteForm');
+      form.action = "{{ url_for('admin.applications_list') }}/" + appId + "/delete";
+      form.submit();
+    }
+  }
+</script>
+{% endblock %}
+{% endblock %}

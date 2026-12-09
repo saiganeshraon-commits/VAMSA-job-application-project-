@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VAMSA Application Dossier – {{ application.application_id }}</title>
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #4B5563;
+      --line: #D1D5DB;
+      --bg-subtle: #F9FAFB;
+      --primary: #1D4ED8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: #FFFFFF;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    .print-actions {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-print {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-back {
+      background: #E5E7EB;
+      color: #374151;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .dossier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .dossier-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .dossier-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .candidate-summary {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .photo-frame {
+      width: 105px;
+      height: 130px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #f3f4f6;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .dossier-section {
+      margin-bottom: 18px;
+    }
+    .section-heading {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--bg-subtle);
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-bottom: none;
+      margin: 0;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      text-align: left;
+      font-size: 12px;
+    }
+    table.data-table th {
+      background: var(--bg-subtle);
+      width: 25%;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    table.data-table td {
+      width: 25%;
+      font-weight: 500;
+    }
+    .signoff-box {
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px dashed var(--line);
+      padding-top: 30px;
+    }
+    .signoff-line {
+      width: 220px;
+      border-top: 1px solid var(--ink);
+      text-align: center;
+      padding-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    @media screen and (max-width: 640px) {
+      html, body {
+        overflow-x: clip;
+        overscroll-behavior-x: none;
+      }
+      body {
+        padding: 14px;
+      }
+      .print-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .dossier-header,
+      .candidate-summary,
+      .signoff-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .dossier-header > div:last-child {
+        text-align: left !important;
+      }
+      .print-meta-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .dossier-section {
+        overflow-x: auto;
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
+      }
+      table.data-table {
+        min-width: 480px;
+      }
+      table.data-table th,
+      table.data-table td {
+        width: auto;
+        overflow-wrap: break-word;
+      }
+      .signoff-line {
+        width: 100%;
+        max-width: 240px;
+      }
+    }
+
+    @media print {
+      body {
+        padding: 0;
+      }
+      .print-actions {
+        display: none !important;
+      }
+      @page {
+        margin: 1.5cm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="print-actions">
+    <button type="button" class="btn-print" onclick="window.print()">
+      Print Dossier
+    </button>
+    <a href="{{ url_for('admin.application_details', app_id=application.id) }}" class="btn-back">
+      &larr; Back to Dashboard
+    </a>
+  </div>
+
+  <header class="dossier-header">
+    <div>
+      <h1 class="dossier-title">VAMSA &middot; Candidate Application Dossier</h1>
+      <div class="dossier-meta">Official VAMSA Recruitment Record · Ref: <strong>{{ application.application_id }}</strong></div>
+    </div>
+    <div style="text-align: right; font-size: 12px;">
+      <div>Status: <strong>{{ application.application_status }}</strong></div>
+      <div>Submitted: <strong>{{ (application.submitted_at|string)[:16] }}</strong></div>
+    </div>
+  </header>
+
+  <div class="candidate-summary">
+    <div class="photo-frame">
+      <img src="{{ url_for('documents.view_photo', app_id=application.id) }}" alt="Candidate Photo" onerror="this.style.display='none';">
+    </div>
+
+    <div style="flex: 1;">
+      <h2 style="font-size: 18px; margin: 0 0 6px;">{{ application.full_name }}</h2>
+      <div style="font-size: 13px; color: var(--muted); margin-bottom: 8px;">
+        {{ application.qualification }}{% if application.other_qualification %} ({{ application.other_qualification }}){% endif %} · {{ application.candidate_type }}
+      </div>
+      <div class="print-meta-grid" style="font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+        <div><strong>Email:</strong> {{ application.email }}</div>
+        <div><strong>Mobile:</strong> {{ application.mobile }}</div>
+        <div><strong>DOB:</strong> {{ application.dob }} (Age: {{ application.age }})</div>
+        <div><strong>Gender:</strong> {{ application.gender }}</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="dossier-section">
+    <h3 class="section-heading">Residential Address</h3>
+    <table class="data-table">
+      <tr>
+        <th>Address Line 1</th>
+        <td colspan="3">{{ application.address_line1 }}</td>
+      </tr>
+      {% if application.address_line2 %}
+        <tr>
+          <th>Address Line 2</th>
+          <td colspan="3">{{ application.address_line2 }}</td>
+        </tr>
+      {% endif %}
+      <tr>
+        <th>City</th>
+        <td>{{ application.city }}</td>
+        <th>State</th>
+        <td>{{ application.state }}</td>
+      </tr>
+      <tr>
+        <th>PIN / Postal Code</th>
+        <td>{{ application.pin }}</td>
+        <th>Country</th>
+        <td>{{ application.country }}</td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="dossier-section">
+    <h3 class="section-heading">Educational Qualification</h3>
+    <table class="data-table">
+      <tr>
+        <th>Highest Degree</th>
+        <td>{{ application.qualification }}{% if application.other_qualification %} ({{ application.other_qualification }}){% endif %}</td>
+        <th>Course / Major</th>
+        <td>{{ application.course or 'N/A' }}</td>
+      </tr>
+      <tr>
+        <th>Institution</th>
+        <td colspan="3">{{ application.institution }}</td>
+      </tr>
+      <tr>
+        <th>Passing Year</th>
+        <td>{{ application.passing_year }}</td>
+        <th>Percentage / CGPA</th>
+        <td>{{ application.percentage_cgpa or 'N/A' }}</td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="dossier-section">
+    <h3 class="section-heading">Experience & Skills</h3>
+    <table class="data-table">
+      <tr>
+        <th>Candidate Type</th>
+        <td>{{ application.candidate_type }}</td>
+        <th>Total Experience</th>
+        <td>
+          {% if application.candidate_type == 'Experienced' %}
+            {{ application.experience_years }} Years {% if application.experience_months %}{{ application.experience_months }} Months{% endif %}
+          {% else %}
+            Fresher (0 Years)
+          {% endif %}
+        </td>
+      </tr>
+      {% if application.candidate_type == 'Experienced' %}
+        <tr>
+          <th>Last / Current Company</th>
+          <td>{{ application.company_name or 'N/A' }}</td>
+          <th>Job Title</th>
+          <td>{{ application.job_title or 'N/A' }}</td>
+        </tr>
+        <tr>
+          <th>Notice Period</th>
+          <td colspan="3">{{ application.notice_period or 'N/A' }}</td>
+        </tr>
+      {% endif %}
+      <tr>
+        <th>Reported Skills</th>
+        <td colspan="3">{{ application.skills }}</td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="dossier-section">
+    <h3 class="section-heading">Document Records</h3>
+    <table class="data-table">
+      <tr>
+        <th>Photograph File</th>
+        <td>{{ application.photo_original_name }} ({{ (application.photo_size / 1024)|round(1) }} KB)</td>
+        <th>Resume File</th>
+        <td>{{ application.resume_original_name }} ({{ (application.resume_size / 1024)|round(1) }} KB)</td>
+      </tr>
+    </table>
+  </section>
+
+  <section class="dossier-section">
+    <h3 class="section-heading">Recruitment Evaluation</h3>
+    <table class="data-table">
+      <tr>
+        <th>Status</th>
+        <td>{{ application.application_status }}</td>
+        <th>Last Reviewed</th>
+        <td>{{ (application.updated_at|string)[:16] }}</td>
+      </tr>
+      <tr>
+        <th>Admin Remarks</th>
+        <td colspan="3">{{ application.admin_remarks or 'No evaluation remarks recorded.' }}</td>
+      </tr>
+    </table>
+  </section>
+
+  <div class="signoff-box">
+    <div class="signoff-line">
+      Recruiter / Reviewer Signature
+    </div>
+    <div class="signoff-line">
+      Date of Verification
+    </div>
+  </div>
+
+</body>
+</html>

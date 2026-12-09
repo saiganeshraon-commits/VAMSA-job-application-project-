@@ -1,0 +1,20 @@
+<!-- Branded VAMSA Cold-Start, Submission Progress & Keep-Alive UI -->
+<div id="vamsaLoaderOverlay" class="vamsa-loader-overlay" hidden aria-labelledby="vamsaLoaderHeading">
+  <div class="vamsa-loader-panel">
+    <div class="vamsa-loader-emblem" aria-hidden="true">
+      <svg class="vamsa-briefcase-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+    </div>
+    <div class="vamsa-loader-brand">VAMSA</div>
+    <div id="vamsaLoaderHeading" class="vamsa-loader-heading">Loading VAMSA Portal</div>
+    <div class="vamsa-progress-wrap">
+      <progress id="vamsaLoaderProgress" class="vamsa-progress" max="100" value="30" aria-label="Portal loading progress"></progress>
+    </div>
+    <p id="vamsaLoaderMessage" class="vamsa-loader-message" role="status" aria-live="polite">Preparing the VAMSA Application Portal…</p>
+    <p id="vamsaLoaderSubnote" class="vamsa-loader-subnote">VAMSA Recruitment &amp; Application Management Platform</p>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/portal_ux.js') }}"></script>

@@ -1,0 +1,166 @@
+{% extends "candidate/base_candidate.html" %}
+
+{% block page_title %}Overview{% endblock %}
+{% block topbar_heading %}Overview{% endblock %}
+
+{% block content %}
+<div style="max-width: 1040px; margin: 0 auto;">
+
+  <!-- Welcome & Identity Card -->
+  <div class="cand-card" style="display: flex; gap: var(--space-5); align-items: center; justify-content: space-between; flex-wrap: wrap;">
+    <div class="cand-welcome-row">
+      <div style="width: 72px; height: 72px; border-radius: 50%; background: #EFF6FF; border: 2px solid #BFDBFE; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: var(--color-primary); flex-shrink: 0;">
+        {% if application and application.photo_path %}
+          <img src="{{ url_for('documents.view_photo', app_id=application.id) }}" alt="{{ candidate.full_name }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src=''; this.alt='Avatar';">
+        {% else %}
+          {{ candidate.full_name[:1]|upper }}
+        {% endif %}
+      </div>
+
+      <div>
+        <h1 style="font-size: var(--font-size-xl); font-weight: 800; color: var(--color-text-main); margin: 0 0 4px;">
+          Welcome, {{ candidate.full_name }}!
+        </h1>
+        <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); overflow-wrap: anywhere;">
+          Registered Mobile: <strong class="tabular-nums" style="color: var(--color-text-main);">{{ candidate.mobile }}</strong>
+          {% if candidate.email %} &middot; Email: <strong style="color: var(--color-text-main);">{{ candidate.email }}</strong>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Application Status Badge -->
+    <div>
+      {% if application %}
+        <div class="cand-status-summary-right" style="text-align: right;">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-subtle); margin-bottom: 4px;">Application Status</div>
+          <span class="badge badge-{{ application.application_status|lower|replace(' ', '-') }}" style="font-size: 13px; padding: 6px 14px;">
+            {{ application.application_status }}
+          </span>
+        </div>
+      {% else %}
+        <span class="badge" style="background: #F1F5F9; color: #475569; font-size: 13px; padding: 6px 14px;">
+          Not Submitted
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Key Metrics Row (4 Cards) -->
+  <div class="cand-metrics-grid">
+    
+    <!-- Card 1: Reference ID -->
+    <div class="cand-card" style="margin-bottom: 0; padding: var(--space-4);">
+      <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin-bottom: 6px;">Application Reference ID</div>
+      {% if application %}
+        <div class="tabular-nums" style="font-family: var(--font-family-mono); font-size: var(--font-size-md); font-weight: 700; color: var(--color-primary);">
+          {{ application.application_id }}
+        </div>
+      {% else %}
+        <div style="font-size: var(--font-size-sm); color: var(--color-text-muted);">None generated yet</div>
+      {% endif %}
+    </div>
+
+    <!-- Card 2: Profile Completion -->
+    <div class="cand-card" style="margin-bottom: 0; padding: var(--space-4);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">Profile Completion</span>
+        <span class="tabular-nums" style="font-size: var(--font-size-xs); font-weight: 700; color: var(--color-primary);">{{ completion_pct }}%</span>
+      </div>
+      <div class="completion-bar-bg">
+        <div class="completion-bar-fill" style="width: {{ completion_pct }}%;"></div>
+      </div>
+    </div>
+
+    <!-- Card 3: Submission Date -->
+    <div class="cand-card" style="margin-bottom: 0; padding: var(--space-4);">
+      <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin-bottom: 6px;">Submission Date</div>
+      <div class="tabular-nums" style="font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-main);">
+        {% if application %}
+          {{ (application.submitted_at|string)[:10] }}
+        {% else %}
+          Pending submission
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Card 4: Edit Status -->
+    <div class="cand-card" style="margin-bottom: 0; padding: var(--space-4);">
+      <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin-bottom: 6px;">Application Edit Mode</div>
+      {% if editable %}
+        <div style="font-size: var(--font-size-sm); font-weight: 600; color: var(--color-success); display: flex; align-items: center; gap: 6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Editable
+        </div>
+      {% else %}
+        <div style="font-size: var(--font-size-sm); font-weight: 600; color: var(--color-warning); display: flex; align-items: center; gap: 6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Locked for Review
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Status Notice Banner -->
+  {% if not editable %}
+    <div class="lock-banner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      <div>
+        <strong>Application Under Active Evaluation:</strong> Your file is in recruitment review (Status: {{ application.application_status }}). Direct edits are locked to prevent evaluation discrepancies. If modifications are required, please contact the recruitment coordinator.
+      </div>
+    </div>
+  {% elif application and application.reopened_for_editing %}
+    <div class="unlocked-banner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <div>
+        <strong>Application Unlocked for Editing:</strong> An administrator has reopened your application. You can now update your details and resubmit your documents.
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Quick Action Cards Grid -->
+  <div class="cand-actions-grid">
+    
+    <div class="cand-card" style="margin-bottom: 0;">
+      <h3 class="cand-card-title">My Application</h3>
+      <p style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin: 0 0 var(--space-4); line-height: 1.5;">
+        {% if application %}
+          Review all 7 sections of your submitted job application, preview your photograph and resume file, or update details if unlocked.
+        {% else %}
+          You have not yet submitted your Job Application. Complete the 7-section form with your education, experience, photo and resume.
+        {% endif %}
+      </p>
+
+      <a href="{{ url_for('candidate.my_application') }}" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <span>{% if application %}View / Edit Application{% else %}Start Application Now &rarr;{% endif %}</span>
+      </a>
+    </div>
+
+    <div class="cand-card" style="margin-bottom: 0;">
+      <h3 class="cand-card-title">Application Status &amp; Timeline</h3>
+      <p style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin: 0 0 var(--space-4); line-height: 1.5;">
+        Track recruitment milestones from initial submission, document screening, shortlisting, to final selection decision and admin evaluation remarks.
+      </p>
+
+      <a href="{{ url_for('candidate.status') }}" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>Track Status &amp; Feedback</span>
+      </a>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

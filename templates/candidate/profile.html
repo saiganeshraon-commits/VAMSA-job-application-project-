@@ -1,0 +1,91 @@
+{% extends "candidate/base_candidate.html" %}
+
+{% block page_title %}My Profile{% endblock %}
+{% block topbar_heading %}My VAMSA Profile{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+
+  <!-- Profile Summary Card -->
+  <div class="cand-card cand-profile-head">
+    <div style="width: 80px; height: 80px; border-radius: 50%; background: #EFF6FF; border: 2px solid #BFDBFE; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: var(--color-primary); flex-shrink: 0;">
+      {% if application and application.photo_path %}
+        <img src="{{ url_for('documents.view_photo', app_id=application.id) }}" alt="{{ candidate.full_name }}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src=''; this.alt='Avatar';">
+      {% else %}
+        {{ candidate.full_name[:1]|upper }}
+      {% endif %}
+    </div>
+
+    <div style="min-width: 0; flex: 1;">
+      <h2 style="font-size: var(--font-size-lg); font-weight: 700; color: var(--color-text-main); margin: 0 0 4px;">
+        {{ candidate.full_name }}
+      </h2>
+      <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">
+        Candidate ID: <strong class="tabular-nums">#{{ candidate.id }}</strong> &middot; Account Created: <span class="tabular-nums">{{ (candidate.created_at|string)[:10] }}</span>
+      </div>
+      <div style="margin-top: 6px;">
+        <span class="badge" style="background: #ECFDF5; color: #047857; font-size: 11px;">Active Candidate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Details & Edit Form -->
+  <div class="cand-card">
+    <h3 class="cand-card-title">Personal Account Information</h3>
+
+    <form method="POST" action="{{ url_for('candidate.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div style="margin-bottom: var(--space-4);">
+        <label for="full_name" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 6px;">
+          Full Name <span style="color: var(--color-danger);">*</span>
+        </label>
+        <input 
+          type="text" 
+          id="full_name" 
+          name="full_name" 
+          value="{{ candidate.full_name }}" 
+          required 
+          style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm);"
+        >
+      </div>
+
+      <div style="margin-bottom: var(--space-4);">
+        <label for="mobile_display" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 6px;">
+          Registered Mobile Number (Primary Account Identifier)
+        </label>
+        <input 
+          type="text" 
+          id="mobile_display" 
+          value="{{ candidate.mobile }}" 
+          disabled 
+          readonly 
+          style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); background-color: var(--color-bg-subtle); color: var(--color-text-muted);"
+        >
+        <span style="font-size: 11px; color: var(--color-text-subtle); margin-top: 4px; display: block;">
+          Your mobile number is your primary portal login identifier and cannot be altered online. Contact administration to request phone updates.
+        </span>
+      </div>
+
+      <div style="margin-bottom: var(--space-5);">
+        <label for="email" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 6px;">
+          Email Address
+        </label>
+        <input 
+          type="email" 
+          id="email" 
+          name="email" 
+          value="{{ candidate.email or '' }}" 
+          placeholder="e.g. candidate@example.com" 
+          style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm);"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="padding: 10px 20px; font-weight: 600;">
+        Save Profile Changes
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

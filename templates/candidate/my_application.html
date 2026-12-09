@@ -1,0 +1,654 @@
+{% extends "candidate/base_candidate.html" %}
+
+{% block page_title %}My Application{% endblock %}
+{% block topbar_heading %}My VAMSA Application{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+
+  <!-- Edit Lock / Unlock Banners -->
+  {% if not editable %}
+    <div class="lock-banner" role="alert">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      <div>
+        <div style="font-weight: 700; margin-bottom: 2px;">Application Editing Locked</div>
+        <div>
+          Your application is currently <strong>{{ application.application_status }}</strong>. To ensure recruitment integrity, modifications are disabled while your submission is under evaluation. If you must correct crucial details, please contact the recruitment team to request that your file be reopened.
+        </div>
+      </div>
+    </div>
+  {% elif application and application.reopened_for_editing %}
+    <div class="unlocked-banner" role="alert">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <div>
+        <div style="font-weight: 700; margin-bottom: 2px;">Application Reopened by Administrator</div>
+        <div>
+          Your application has been unlocked for modifications. You may update your personal information, qualifications, experience, or replace your documents, then submit the form to update your record.
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Application Reference Card if Submitted -->
+  {% if application %}
+    <div class="cand-card" style="padding: var(--space-4) var(--space-6); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      <div>
+        <span style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">Application Reference:</span>
+        <strong class="tabular-nums" style="font-family: var(--font-family-mono); color: var(--color-primary); margin-left: 6px;">{{ application.application_id }}</strong>
+      </div>
+      <div>
+        <span style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">Status:</span>
+        <span class="badge badge-{{ application.application_status|lower|replace(' ', '-') }}" style="margin-left: 6px;">{{ application.application_status }}</span>
+      </div>
+    </div>
+  {% endif %}
+
+  <form id="jobApplicationForm" action="{{ url_for('candidate.my_application') }}" method="POST" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- Fieldset to cleanly disable all inputs when locked -->
+    <fieldset {% if not editable %}disabled style="border: none; padding: 0; margin: 0;"{% else %}style="border: none; padding: 0; margin: 0;"{% endif %}>
+
+      <!-- Spam Bot Trap Field -->
+      <div class="trap-field" aria-hidden="true" style="display: none;">
+        <label for="formWebsite">Leave blank</label>
+        <input type="text" id="formWebsite" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <!-- SECTION 1: PERSONAL DETAILS -->
+      <section class="form-section-card" aria-labelledby="headingPersonal">
+        <h2 id="headingPersonal" class="section-title">1. Personal Details</h2>
+        <p class="section-desc">Provide your official identification and basic demographic information.</p>
+
+        <div class="form-grid">
+          <div class="form-group grid-full">
+            <label class="form-label" for="full_name">Full Name <span class="required-star">*</span></label>
+            <input 
+              type="text" 
+              id="full_name" 
+              name="full_name" 
+              class="form-control" 
+              placeholder="e.g. Rahul Sharma" 
+              value="{{ form_data.get('full_name', '') }}" 
+              maxlength="100" 
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="dob">Date of Birth <span class="required-star">*</span></label>
+            <input 
+              type="date" 
+              id="dob" 
+              name="dob" 
+              class="form-control" 
+              value="{{ form_data.get('dob', '') }}" 
+              required
+            >
+            <span class="form-hint">Must be between 18 and 80 years old</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="age">Age</label>
+            <input 
+              type="text" 
+              id="age" 
+              name="age_display" 
+              class="form-control" 
+              placeholder="Calculated automatically" 
+              value="{{ form_data.get('age', '') }}" 
+              readonly
+            >
+            <span class="form-hint">Calculated automatically from date of birth</span>
+          </div>
+
+          <div class="form-group grid-full">
+            <span class="form-label">Gender <span class="required-star">*</span></span>
+            <div class="radio-options-grid">
+              {% set cur_gender = form_data.get('gender', '') %}
+              <label class="radio-card">
+                <input type="radio" name="gender" value="Male" {% if cur_gender == 'Male' %}checked{% endif %} required>
+                <span>Male</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="gender" value="Female" {% if cur_gender == 'Female' %}checked{% endif %}>
+                <span>Female</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="gender" value="Other" {% if cur_gender == 'Other' %}checked{% endif %}>
+                <span>Other</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="gender" value="Prefer not to say" {% if cur_gender == 'Prefer not to say' %}checked{% endif %}>
+                <span>Prefer not to say</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: CONTACT DETAILS -->
+      <section class="form-section-card" aria-labelledby="headingContact">
+        <h2 id="headingContact" class="section-title">2. Contact Details</h2>
+        <p class="section-desc">Ensure your communication channels are active for status updates.</p>
+
+        <div class="form-grid">
+          <div class="form-group grid-full">
+            <label class="form-label" for="email">Email Address <span class="required-star">*</span></label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              class="form-control" 
+              placeholder="e.g. candidate@example.com" 
+              value="{{ form_data.get('email', '') }}" 
+              autocomplete="email" 
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mobile">Mobile Number <span class="required-star">*</span></label>
+            <input 
+              type="tel" 
+              id="mobile" 
+              name="mobile" 
+              class="form-control" 
+              placeholder="+91 98765 43210" 
+              value="{{ form_data.get('mobile', '') }}" 
+              autocomplete="tel" 
+              required
+            >
+            <span class="form-hint">Default country code: +91</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="alternate_mobile">Alternate Mobile Number</label>
+            <input 
+              type="tel" 
+              id="alternate_mobile" 
+              name="alternate_mobile" 
+              class="form-control" 
+              placeholder="Optional alternate contact" 
+              value="{{ form_data.get('alternate_mobile', '') }}"
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: ADDRESS DETAILS -->
+      <section class="form-section-card" aria-labelledby="headingAddress">
+        <h2 id="headingAddress" class="section-title">3. Address Details</h2>
+        <p class="section-desc">Your official residential location for verification and correspondence.</p>
+
+        <div class="form-grid">
+          <div class="form-group grid-full">
+            <label class="form-label" for="address_line1">Address Line 1 <span class="required-star">*</span></label>
+            <input 
+              type="text" 
+              id="address_line1" 
+              name="address_line1" 
+              class="form-control" 
+              placeholder="House/Flat number, Building, Street name" 
+              value="{{ form_data.get('address_line1', '') }}" 
+              maxlength="250" 
+              required
+            >
+          </div>
+
+          <div class="form-group grid-full">
+            <label class="form-label" for="address_line2">Address Line 2</label>
+            <input 
+              type="text" 
+              id="address_line2" 
+              name="address_line2" 
+              class="form-control" 
+              placeholder="Apartment, suite, unit, landmark (optional)" 
+              value="{{ form_data.get('address_line2', '') }}" 
+              maxlength="250"
+            >
+          </div>
+
+          <div class="form-group" id="stateGroup">
+            <label class="form-label" for="state">State / Province <span class="required-star">*</span></label>
+            <select id="state" name="state" class="form-control form-select" data-saved-value="{{ form_data.get('state', '') }}" required>
+              <option value="">-- Select State / Union Territory --</option>
+            </select>
+            <input 
+              type="text" 
+              id="manualStateInput" 
+              class="form-control" 
+              placeholder="Enter state or province" 
+              style="display: none; margin-top: 6px;"
+            >
+          </div>
+
+          <div class="form-group" id="cityGroup">
+            <label class="form-label" for="citySelect">City <span class="required-star">*</span></label>
+            <select id="citySelect" class="form-control form-select" data-saved-value="{{ form_data.get('city', '') }}" disabled required>
+              <option value="">Select State First</option>
+            </select>
+            <input 
+              type="text" 
+              id="otherCityInput" 
+              class="form-control" 
+              placeholder="Enter your city name" 
+              style="display: none; margin-top: 6px;"
+            >
+            <input type="hidden" id="city" name="city" value="{{ form_data.get('city', '') }}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pin">PIN / Postal Code <span class="required-star">*</span></label>
+            <input 
+              type="text" 
+              id="pin" 
+              name="pin" 
+              class="form-control" 
+              placeholder="e.g. 560001" 
+              value="{{ form_data.get('pin', '') }}" 
+              maxlength="12" 
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="country">Country <span class="required-star">*</span></label>
+            <input 
+              type="text" 
+              id="country" 
+              name="country" 
+              class="form-control" 
+              value="{{ form_data.get('country', 'India') }}" 
+              required
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: EDUCATIONAL QUALIFICATION -->
+      <section class="form-section-card" aria-labelledby="headingEducation">
+        <h2 id="headingEducation" class="section-title">4. Educational Qualification</h2>
+        <p class="section-desc">Record your highest level of completed or current educational attainment.</p>
+
+        <div class="form-grid">
+          {% set cur_qual = form_data.get('qualification', '') %}
+          <div class="form-group">
+            <label class="form-label" for="qualification">Highest Qualification <span class="required-star">*</span></label>
+            <select id="qualification" name="qualification" class="form-control form-select" required>
+              <option value="" disabled {% if not cur_qual %}selected{% endif %}>-- Select Highest Level --</option>
+              <option value="10th" {% if cur_qual == '10th' %}selected{% endif %}>10th</option>
+              <option value="12th / Intermediate" {% if cur_qual == '12th / Intermediate' %}selected{% endif %}>12th / Intermediate</option>
+              <option value="ITI" {% if cur_qual == 'ITI' %}selected{% endif %}>ITI</option>
+              <option value="Diploma" {% if cur_qual == 'Diploma' %}selected{% endif %}>Diploma</option>
+              <option value="Bachelor's Degree" {% if cur_qual == "Bachelor's Degree" %}selected{% endif %}>Bachelor's Degree</option>
+              <option value="Master's Degree" {% if cur_qual == "Master's Degree" %}selected{% endif %}>Master's Degree</option>
+              <option value="Doctorate" {% if cur_qual == 'Doctorate' %}selected{% endif %}>Doctorate</option>
+              <option value="Other" {% if cur_qual == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="otherQualificationGroup" style="display: {% if cur_qual == 'Other' %}block{% else %}none{% endif %};">
+            <label class="form-label" for="other_qualification">Specify Qualification <span class="required-star">*</span></label>
+            <input 
+              type="text" 
+              id="other_qualification" 
+              name="other_qualification" 
+              class="form-control" 
+              placeholder="e.g. Post Graduate Diploma" 
+              value="{{ form_data.get('other_qualification', '') }}"
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="course">Course / Specialization</label>
+            <input 
+              type="text" 
+              id="course" 
+              name="course" 
+              class="form-control" 
+              placeholder="e.g. B.Tech Computer Science, B.Com" 
+              value="{{ form_data.get('course', '') }}"
+            >
+          </div>
+
+          <div class="form-group grid-full">
+            <label class="form-label" for="institution">School / College / University <span class="required-star">*</span></label>
+            <input 
+              type="text" 
+              id="institution" 
+              name="institution" 
+              class="form-control" 
+              placeholder="Official institution name" 
+              value="{{ form_data.get('institution', '') }}" 
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="passing_year">Year of Passing <span class="required-star">*</span></label>
+            <input 
+              type="number" 
+              id="passing_year" 
+              name="passing_year" 
+              class="form-control" 
+              placeholder="e.g. 2024" 
+              min="1960" 
+              max="2035" 
+              value="{{ form_data.get('passing_year', '') }}" 
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="percentage_cgpa">Percentage / CGPA</label>
+            <input 
+              type="text" 
+              id="percentage_cgpa" 
+              name="percentage_cgpa" 
+              class="form-control" 
+              placeholder="e.g. 82% or 8.4 CGPA" 
+              value="{{ form_data.get('percentage_cgpa', '') }}"
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: EXPERIENCE & SKILLS -->
+      <section class="form-section-card" aria-labelledby="headingExperience">
+        <h2 id="headingExperience" class="section-title">5. Experience &amp; Skills</h2>
+        <p class="section-desc">Indicate your work experience status and core competencies.</p>
+
+        {% set cur_ctype = form_data.get('candidate_type', '') %}
+        <div class="form-group">
+          <span class="form-label">Are you a Fresher or Experienced? <span class="required-star">*</span></span>
+          <div class="radio-options-grid radio-2col">
+            <label class="radio-card">
+              <input type="radio" name="candidate_type" id="candidateTypeFresher" value="Fresher" {% if cur_ctype == 'Fresher' or not cur_ctype %}checked{% endif %} required>
+              <span>Fresher (No formal work experience)</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="candidate_type" id="candidateTypeExperienced" value="Experienced" {% if cur_ctype == 'Experienced' %}checked{% endif %}>
+              <span>Experienced (Prior professional employment)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dynamic Experience Fields (Shown only for Experienced) -->
+        <div id="experienceFieldsWrapper" class="experience-fields-box" style="display: {% if cur_ctype == 'Experienced' %}block{% else %}none{% endif %};">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="experience_years">Total Experience (Years) <span class="required-star">*</span></label>
+              <input 
+                type="number" 
+                id="experience_years" 
+                name="experience_years" 
+                class="form-control" 
+                placeholder="0" 
+                step="0.5" 
+                min="0" 
+                max="65" 
+                value="{{ form_data.get('experience_years', '') }}"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="experience_months">Additional Months</label>
+              <input 
+                type="number" 
+                id="experience_months" 
+                name="experience_months" 
+                class="form-control" 
+                placeholder="0" 
+                min="0" 
+                max="11" 
+                value="{{ form_data.get('experience_months', '') }}"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="company_name">Current / Most Recent Company <span class="required-star">*</span></label>
+              <input 
+                type="text" 
+                id="company_name" 
+                name="company_name" 
+                class="form-control" 
+                placeholder="Company name" 
+                value="{{ form_data.get('company_name', '') }}"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="job_title">Current / Most Recent Job Title <span class="required-star">*</span></label>
+              <input 
+                type="text" 
+                id="job_title" 
+                name="job_title" 
+                class="form-control" 
+                placeholder="e.g. Software Engineer" 
+                value="{{ form_data.get('job_title', '') }}"
+              >
+            </div>
+
+            <div class="form-group grid-full">
+              <label class="form-label" for="notice_period">Notice Period</label>
+              <select id="notice_period" name="notice_period" class="form-control form-select">
+                {% set cur_np = form_data.get('notice_period', '') %}
+                <option value="" {% if not cur_np %}selected{% endif %}>-- Select Notice Period --</option>
+                <option value="Immediate" {% if cur_np == 'Immediate' %}selected{% endif %}>Immediate Joiner</option>
+                <option value="15 Days" {% if cur_np == '15 Days' %}selected{% endif %}>15 Days</option>
+                <option value="30 Days / 1 Month" {% if cur_np == '30 Days / 1 Month' or cur_np == '1 Month' %}selected{% endif %}>30 Days / 1 Month</option>
+                <option value="60 Days / 2 Months" {% if cur_np == '60 Days / 2 Months' or cur_np == '2 Months' %}selected{% endif %}>60 Days / 2 Months</option>
+                <option value="90 Days / 3 Months" {% if cur_np == '90 Days / 3 Months' or cur_np == '3 Months' %}selected{% endif %}>90 Days / 3 Months</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills Input with Removable Tags & Suggestion Chips -->
+        <div class="form-group" style="margin-top: 18px;">
+          <label class="form-label" for="skillInputText">Skills &amp; Technologies <span class="required-star">*</span></label>
+          <input type="hidden" id="skillsHidden" name="skills" value="{{ form_data.get('skills', '') }}">
+          
+          <div id="skillsTagsContainer" class="skills-container" aria-live="polite"></div>
+
+          <div class="skills-input-row">
+            <input 
+              type="text" 
+              id="skillInputText" 
+              class="form-control" 
+              placeholder="Type a skill and press Enter (or click Add)..."
+            >
+            <button type="button" id="addSkillBtn" class="skills-add-btn">Add Skill</button>
+          </div>
+
+          <div class="skills-suggestions">
+            <span style="font-size: 12px; color: var(--color-text-subtle);">Quick add:</span>
+            <button type="button" class="suggestion-pill" data-skill="Python">Python</button>
+            <button type="button" class="suggestion-pill" data-skill="Java">Java</button>
+            <button type="button" class="suggestion-pill" data-skill="JavaScript">JavaScript</button>
+            <button type="button" class="suggestion-pill" data-skill="HTML">HTML</button>
+            <button type="button" class="suggestion-pill" data-skill="CSS">CSS</button>
+            <button type="button" class="suggestion-pill" data-skill="SQL">SQL</button>
+            <button type="button" class="suggestion-pill" data-skill="Communication">Communication</button>
+            <button type="button" class="suggestion-pill" data-skill="Problem Solving">Problem Solving</button>
+          </div>
+          <span class="form-hint">At least one skill is required. You can add multiple skills.</span>
+        </div>
+      </section>
+
+      <!-- SECTION 6: DOCUMENT UPLOADS -->
+      <section class="form-section-card" aria-labelledby="headingUploads">
+        <h2 id="headingUploads" class="section-title">6. Document Uploads</h2>
+        <p class="section-desc">Upload your identification photograph and comprehensive resume file.</p>
+
+        <!-- A. Applicant Photograph -->
+        <div class="form-group" style="margin-bottom: var(--space-5);">
+          <span class="form-label">A. Applicant Photograph <span class="required-star">*</span></span>
+
+          {% if application and application.photo_path %}
+            <div class="saved-doc-card" style="justify-content: flex-start;">
+              <div style="width: 50px; height: 60px; border-radius: 4px; overflow: hidden; border: 1px solid var(--color-border); flex-shrink: 0;">
+                <img src="{{ url_for('documents.view_photo', app_id=application.id) }}" alt="Current Photo" style="width: 100%; height: 100%; object-fit: cover;">
+              </div>
+              <div class="saved-doc-meta">
+                <div style="font-weight: 600; color: var(--color-text-main);">Current Saved Photo: {{ application.photo_original_name }}</div>
+                <div style="color: var(--color-text-subtle);">Size: {{ (application.photo_size / 1024)|round(1) }} KB</div>
+                {% if editable %}
+                  <div style="color: var(--color-primary); margin-top: 2px;">Upload below to replace this photograph (optional).</div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+          {% if editable %}
+            <div class="photo-upload-container">
+              <div class="photo-preview-box" id="photoPreviewBox">
+                <img id="photoPreviewImg" alt="Photo Preview">
+                <div id="photoPlaceholder" class="photo-preview-placeholder">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                  <span>Preview</span>
+                </div>
+              </div>
+
+              <div class="photo-upload-details">
+                <div class="dropzone-box" id="photoDropzone">
+                  <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <div class="dropzone-text">
+                    Drag and drop photograph here, or <span class="dropzone-browse">browse</span>
+                  </div>
+                  <div class="dropzone-hint">
+                    Supports JPG, JPEG, PNG, WEBP (Max 500 KB)
+                  </div>
+                  <input 
+                    type="file" 
+                    id="photo" 
+                    name="photo" 
+                    class="dropzone-file-input" 
+                    accept=".jpg,.jpeg,.png,.webp" 
+                    {% if not (application and application.photo_path) %}required{% endif %}
+                  >
+                </div>
+
+                <div id="photoSelectedBadge" class="file-selected-badge">
+                  <div class="file-selected-info">
+                    <div>
+                      <div id="photoSelectedName" class="file-selected-name"></div>
+                      <div id="photoSelectedSize" class="file-selected-size"></div>
+                    </div>
+                  </div>
+                  <button type="button" id="photoRemoveBtn" class="file-remove-btn">Remove</button>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- B. Applicant Resume / CV -->
+        <div class="form-group">
+          <span class="form-label">B. Applicant Resume / CV <span class="required-star">*</span></span>
+
+          {% if application and application.resume_path %}
+            <div class="saved-doc-card">
+              <div class="saved-doc-meta">
+                <div style="font-weight: 600; color: var(--color-text-main);">Current Saved Resume: {{ application.resume_original_name }}</div>
+                <div style="color: var(--color-text-subtle);">Size: {{ (application.resume_size / 1024)|round(1) }} KB</div>
+                {% if editable %}
+                  <div style="color: var(--color-primary); margin-top: 2px;">Upload below to replace this file (optional).</div>
+                {% endif %}
+              </div>
+              <div class="saved-doc-actions">
+                <a href="{{ url_for('documents.view_resume', app_id=application.id) }}" target="_blank" class="btn btn-secondary btn-sm">Preview</a>
+                <a href="{{ url_for('documents.download_document', doc_type='resume', app_id=application.id) }}" class="btn btn-outline btn-sm">Download</a>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if editable %}
+            <div class="dropzone-box" id="resumeDropzone">
+              <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              <div class="dropzone-text">
+                Drag and drop your resume file here, or <span class="dropzone-browse">browse</span>
+              </div>
+              <div class="dropzone-hint">
+                Supports PDF, DOC, DOCX, TXT, RTF (Max 2 MB)
+              </div>
+              <input 
+                type="file" 
+                id="resume" 
+                name="resume" 
+                class="dropzone-file-input" 
+                accept=".pdf,.doc,.docx,.txt,.rtf" 
+                {% if not (application and application.resume_path) %}required{% endif %}
+              >
+            </div>
+
+            <div id="resumeSelectedBadge" class="file-selected-badge">
+              <div class="file-selected-info">
+                <div>
+                  <div id="resumeSelectedName" class="file-selected-name"></div>
+                  <div id="resumeSelectedSize" class="file-selected-size"></div>
+                </div>
+              </div>
+              <button type="button" id="resumeRemoveBtn" class="file-remove-btn">Remove</button>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- SECTION 7: DECLARATION & CONSENT -->
+      <section class="form-section-card" aria-labelledby="headingConsent">
+        <h2 id="headingConsent" class="section-title">7. Declaration &amp; Consent</h2>
+
+        <label class="declaration-box" for="consent">
+          <input type="checkbox" id="consent" name="consent" value="1" checked required>
+          <span>
+            I hereby declare that all information provided in this application is true, accurate and complete to the best of my knowledge and belief. I agree to the processing of my data for recruitment screening. <span class="required-star">*</span>
+          </span>
+        </label>
+
+        <!-- Form Actions Bar -->
+        <div class="form-actions-row">
+          {% if editable %}
+            <button type="submit" id="submitApplicationBtn" class="btn-submit-app">
+              <span>{% if application %}Update &amp; Resubmit Application{% else %}Submit Job Application{% endif %}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          {% else %}
+            <div class="cand-lock-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Editing Locked While Under Review
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+    </fieldset>
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/form.js') }}"></script>
+{% endblock %}

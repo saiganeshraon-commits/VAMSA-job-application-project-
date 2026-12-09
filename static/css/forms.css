@@ -1,0 +1,990 @@
+/* ==========================================================================
+   Google Forms Style · Job Application Form & Public Pages
+   Hallmark & Unslop Compliant: Tokens at :root, disciplined transitions,
+   SVG iconography, no emojis, strict focus-visible rings.
+   ========================================================================== */
+
+:root {
+  --gform-bg: #F0F4F8;
+  --gform-card-bg: #FFFFFF;
+  --gform-border: #DDE2EB;
+  --gform-border-subtle: #EDF1F7;
+  --gform-accent: #1D4ED8;
+  --gform-accent-hover: #1E40AF;
+  --gform-accent-ring: rgba(29, 78, 216, 0.18);
+  --gform-text-main: #1E293B;
+  --gform-text-muted: #64748B;
+  --gform-text-subtle: #94A3B8;
+  --gform-danger: #DC2626;
+  --gform-danger-bg: #FEF2F2;
+  --gform-danger-border: #FECACA;
+  --gform-success: #16A34A;
+  --gform-success-bg: #F0FDF4;
+  --gform-success-border: #BBF7D0;
+  --gform-radius-card: 10px;
+  --gform-radius-input: 6px;
+  --gform-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+body.form-body {
+  background-color: var(--gform-bg);
+  color: var(--gform-text-main);
+  font-family: var(--font-family-sans, system-ui, -apple-system, sans-serif);
+  line-height: 1.5;
+  margin: 0;
+  padding: 0;
+}
+
+/* ----------------- Top Header Bar ----------------- */
+
+.form-top-bar {
+  background-color: var(--gform-card-bg);
+  border-bottom: 1px solid var(--gform-border);
+  padding: 12px max(24px, env(safe-area-inset-right, 0px)) 12px max(24px, env(safe-area-inset-left, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.form-top-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--gform-text-main);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.form-top-brand svg {
+  color: var(--gform-accent);
+  flex-shrink: 0;
+}
+
+.form-top-brand span {
+  overflow-wrap: break-word;
+}
+
+.form-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.form-brand-mark {
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--color-primary, #1D4ED8);
+  letter-spacing: 0.05em;
+  padding-left: 12px;
+  border-left: 1px solid var(--gform-border, #DDE2EB);
+}
+
+.form-admin-link {
+  font-size: 13px;
+  color: var(--gform-text-muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--gform-radius-input);
+  border: 1px solid var(--gform-border);
+  background: var(--gform-card-bg);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.form-admin-link svg {
+  flex-shrink: 0;
+}
+
+.form-admin-link:hover {
+  color: var(--gform-accent);
+  border-color: var(--gform-accent);
+}
+
+.form-admin-link:focus-visible {
+  outline: 2px solid var(--gform-accent);
+  outline-offset: 2px;
+}
+
+/* ----------------- Centered Form Layout ----------------- */
+
+.form-wrapper {
+  max-width: 720px;
+  margin: 28px auto 60px;
+  padding: 0 16px;
+}
+
+/* Header Card */
+.form-header-card {
+  background-color: var(--gform-card-bg);
+  border-radius: var(--gform-radius-card);
+  border: 1px solid var(--gform-border);
+  box-shadow: var(--gform-shadow);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.form-header-stripe {
+  height: 10px;
+  background-color: var(--gform-accent);
+  width: 100%;
+}
+
+.form-header-content {
+  padding: 24px 28px 20px;
+}
+
+.form-header-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--gform-text-main);
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+}
+
+.form-header-subtitle {
+  font-size: 14px;
+  color: var(--gform-text-muted);
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+
+.form-required-note {
+  font-size: 13px;
+  color: var(--gform-danger);
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--gform-border-subtle);
+  font-weight: 500;
+}
+
+/* Form Section Cards */
+.form-section-card {
+  background-color: var(--gform-card-bg);
+  border-radius: var(--gform-radius-card);
+  border: 1px solid var(--gform-border);
+  box-shadow: var(--gform-shadow);
+  padding: 24px 28px;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gform-text-main);
+  margin: 0 0 4px;
+}
+
+.section-desc {
+  font-size: 13px;
+  color: var(--gform-text-muted);
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gform-border-subtle);
+}
+
+/* ----------------- Form Controls & Layout ----------------- */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.grid-full {
+  grid-column: 1 / -1;
+}
+
+.form-group {
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gform-text-main);
+  margin-bottom: 6px;
+}
+
+.required-star {
+  color: var(--gform-danger);
+  margin-left: 2px;
+}
+
+.form-hint {
+  font-size: 12px;
+  color: var(--gform-text-muted);
+  margin-top: 4px;
+}
+
+.form-control {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--gform-text-main);
+  background-color: #FFFFFF;
+  border: 1px solid var(--gform-border);
+  border-radius: var(--gform-radius-input);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus {
+  border-color: var(--gform-accent);
+  box-shadow: 0 0 0 3px var(--gform-accent-ring);
+  outline: none;
+}
+
+.form-control:focus-visible {
+  border-color: var(--gform-accent);
+  box-shadow: 0 0 0 3px var(--gform-accent-ring);
+  outline: none;
+}
+
+.form-control[readonly] {
+  background-color: #F8FAFC;
+  color: var(--gform-text-muted);
+  cursor: not-allowed;
+}
+
+select.form-control {
+  appearance: auto;
+  cursor: pointer;
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 70px;
+}
+
+/* Radio Group & Option Pill Cards */
+.radio-options-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.radio-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--gform-border);
+  border-radius: var(--gform-radius-input);
+  background-color: #FFFFFF;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  user-select: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.radio-card:hover {
+  background-color: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+.radio-card input[type="radio"] {
+  accent-color: var(--gform-accent);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.radio-card:has(input[type="radio"]:checked) {
+  border-color: var(--gform-accent);
+  background-color: #EFF6FF;
+  color: var(--gform-accent);
+}
+
+/* ----------------- Document Upload Areas ----------------- */
+
+/* Photo Row: Preview Box + Upload Zone */
+.photo-upload-row,
+.photo-upload-container {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.photo-preview-box {
+  width: 120px;
+  height: 150px;
+  flex-shrink: 0;
+  border: 2px dashed var(--gform-border);
+  border-radius: var(--gform-radius-input);
+  background-color: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  text-align: center;
+  padding: 8px;
+}
+
+.photo-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.photo-preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--gform-text-subtle);
+  font-size: 12px;
+}
+
+.photo-upload-details {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Universal Drag and Drop Box */
+.dropzone-box {
+  border: 2px dashed var(--gform-border);
+  border-radius: var(--gform-radius-input);
+  background-color: #FAFAFC;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  position: relative;
+}
+
+.dropzone-box:hover, .dropzone-box.drag-over {
+  border-color: var(--gform-accent);
+  background-color: #EFF6FF;
+}
+
+.dropzone-icon {
+  margin: 0 auto 10px;
+  width: 36px;
+  height: 36px;
+  color: var(--gform-text-muted);
+}
+
+.dropzone-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gform-text-main);
+  margin-bottom: 4px;
+}
+
+.dropzone-browse {
+  color: var(--gform-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dropzone-hint {
+  font-size: 12px;
+  color: var(--gform-text-muted);
+}
+
+.dropzone-file-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* File Selected Info Badge */
+.file-selected-badge {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: #F8FAFC;
+  border: 1px solid var(--gform-border);
+  border-radius: var(--gform-radius-input);
+  padding: 10px 14px;
+  margin-top: 10px;
+  max-width: 100%;
+}
+
+.file-selected-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.file-selected-info > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.file-selected-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gform-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.file-selected-size {
+  font-size: 12px;
+  color: var(--gform-text-muted);
+}
+
+.file-remove-btn {
+  background: none;
+  border: none;
+  color: var(--gform-danger);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.file-remove-btn:hover {
+  background-color: var(--gform-danger-bg);
+}
+
+/* ----------------- Skills Tag Input ----------------- */
+
+.skills-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  min-height: 38px;
+  padding: 6px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--gform-border);
+  border-radius: var(--gform-radius-input);
+}
+
+.skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: var(--gform-accent);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+.skill-tag-remove {
+  background: none;
+  border: none;
+  color: var(--gform-accent);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skill-tag-remove:hover {
+  color: var(--gform-danger);
+}
+
+.skills-input-row {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.skills-input-row .form-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.skills-add-btn {
+  background-color: var(--gform-accent);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--gform-radius-input);
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.skills-add-btn:hover {
+  background-color: var(--gform-accent-hover);
+}
+
+.skills-suggestions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.suggestion-pill {
+  background-color: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: #475569;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.suggestion-pill:hover {
+  background-color: #E2E8F0;
+  color: var(--gform-accent);
+}
+
+/* ----------------- Declaration & Buttons ----------------- */
+
+.declaration-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--gform-text-main);
+  user-select: none;
+}
+
+.declaration-box input[type="checkbox"] {
+  accent-color: var(--gform-accent);
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.form-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-submit-app {
+  background-color: var(--gform-accent);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--gform-radius-input);
+  padding: 12px 32px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-submit-app svg {
+  flex-shrink: 0;
+}
+
+.btn-submit-app:hover {
+  background-color: var(--gform-accent-hover);
+}
+
+.btn-submit-app:focus-visible {
+  outline: 2px solid var(--gform-accent);
+  outline-offset: 2px;
+}
+
+.btn-submit-app:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-clear-form {
+  background: none;
+  border: none;
+  color: var(--gform-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: var(--gform-radius-input);
+}
+
+.btn-clear-form:hover {
+  background-color: #F1F5F9;
+  color: var(--gform-text-main);
+}
+
+/* ----------------- Honeypot Anti-Spam ----------------- */
+.trap-field {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ----------------- Flash Messages in Form ----------------- */
+.form-alerts {
+  margin-bottom: 18px;
+}
+
+.form-alert {
+  padding: 12px 16px;
+  border-radius: var(--gform-radius-input);
+  font-size: 14px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-alert-danger {
+  background-color: var(--gform-danger-bg);
+  border: 1px solid var(--gform-danger-border);
+  color: var(--gform-danger);
+}
+
+.form-alert-success {
+  background-color: var(--gform-success-bg);
+  border: 1px solid var(--gform-success-border);
+  color: var(--gform-success);
+}
+
+/* ----------------- Success Confirmation Card ----------------- */
+.success-container {
+  max-width: 600px;
+  margin: 60px auto;
+  padding: 0 16px;
+}
+
+.success-card {
+  background-color: var(--gform-card-bg);
+  border-radius: var(--gform-radius-card);
+  border: 1px solid var(--gform-border);
+  box-shadow: var(--gform-shadow);
+  overflow: hidden;
+  text-align: center;
+}
+
+.success-stripe {
+  height: 10px;
+  background-color: var(--gform-success);
+  width: 100%;
+}
+
+.success-body {
+  padding: 40px 32px;
+}
+
+.success-icon-wrap {
+  width: 64px;
+  height: 64px;
+  background-color: var(--gform-success-bg);
+  color: var(--gform-success);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+
+.success-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gform-text-main);
+  margin: 0 0 8px;
+}
+
+.success-desc {
+  font-size: 14px;
+  color: var(--gform-text-muted);
+  margin: 0 0 24px;
+  line-height: 1.6;
+}
+
+.app-id-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-family: var(--font-family-mono, monospace);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gform-accent);
+  margin-bottom: 24px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.details-summary-box {
+  background-color: #F8FAFC;
+  border: 1px solid var(--gform-border);
+  border-radius: var(--gform-radius-input);
+  padding: 16px 20px;
+  text-align: left;
+  margin-bottom: 28px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #EDF2F7;
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+.summary-label {
+  color: var(--gform-text-muted);
+}
+
+.summary-val {
+  font-weight: 600;
+  color: var(--gform-text-main);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-align: right;
+}
+
+/* Error Pages Card & Actions */
+.error-page-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.error-card-box {
+  background: #fff;
+  border: 1px solid var(--gform-border);
+  border-radius: var(--gform-radius-card);
+  padding: 40px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--gform-shadow);
+}
+
+.error-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* ----------------- Responsive Tweaks ----------------- */
+@media (max-width: 767px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo-upload-row,
+  .photo-upload-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .photo-upload-details {
+    width: 100%;
+  }
+
+  .form-control {
+    font-size: 16px;
+  }
+
+  .radio-card {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .form-top-bar {
+    padding: 10px 14px;
+    gap: 8px 10px;
+    flex-wrap: nowrap;
+  }
+
+  .form-top-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    gap: 8px;
+  }
+
+  .form-top-actions {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .form-brand-mark {
+    display: none;
+  }
+
+  .form-admin-link {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .form-wrapper {
+    margin: 18px auto 40px;
+    padding: 0 12px;
+  }
+
+  .form-header-content, .form-section-card {
+    padding: 20px 16px;
+  }
+
+  .form-header-title {
+    font-size: 22px;
+  }
+
+  .dropzone-box {
+    padding: 18px 14px;
+  }
+
+  .form-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions-row .btn-submit-app,
+  .form-actions-row .btn-clear-form {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .success-container {
+    margin: 24px auto;
+    padding: 0 12px;
+  }
+
+  .success-body {
+    padding: 28px 18px;
+  }
+
+  .summary-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .summary-val {
+    text-align: left;
+  }
+
+  .app-id-pill {
+    font-size: 15px;
+    padding: 8px 14px;
+  }
+
+  .error-card-box {
+    padding: 28px 20px;
+  }
+}
+
+@media (max-width: 400px) {
+  .form-top-bar {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .form-top-brand {
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .form-top-actions {
+    margin-inline-start: auto;
+    justify-content: flex-end;
+  }
+
+  .form-admin-link {
+    padding: 5px 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .skills-input-row {
+    flex-direction: column;
+  }
+
+  .skills-add-btn {
+    min-height: 44px;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

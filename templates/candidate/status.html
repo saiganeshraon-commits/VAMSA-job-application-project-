@@ -1,0 +1,155 @@
+{% extends "candidate/base_candidate.html" %}
+
+{% block page_title %}Application Status &amp; Timeline{% endblock %}
+{% block topbar_heading %}VAMSA Application Status{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+
+  {% if not application %}
+    <div class="cand-card" style="text-align: center; padding: var(--space-6);">
+      <div style="width: 54px; height: 54px; border-radius: 50%; background: #EFF6FF; color: var(--color-primary); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h2 style="font-size: var(--font-size-lg); font-weight: 700; color: var(--color-text-main); margin: 0 0 6px;">No Application Submitted Yet</h2>
+      <p style="font-size: var(--font-size-sm); color: var(--color-text-subtle); max-width: 480px; margin: 0 auto 18px;">
+        You have not submitted an application for recruitment review. Please visit the application section to complete your candidate file.
+      </p>
+      <a href="{{ url_for('candidate.my_application') }}" class="btn btn-primary" style="padding: 10px 20px;">
+        Start Application Now &rarr;
+      </a>
+    </div>
+  {% else %}
+
+    <!-- Top Summary Card -->
+    <div class="cand-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin-bottom: 2px;">Application Reference</div>
+        <div class="tabular-nums" style="font-family: var(--font-family-mono); font-size: var(--font-size-lg); font-weight: 800; color: var(--color-primary);">
+          {{ application.application_id }}
+        </div>
+      </div>
+
+      <div class="cand-status-summary-right" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+        <div style="text-align: right;">
+          <div style="font-size: 11px; color: var(--color-text-subtle);">Submitted On</div>
+          <div class="tabular-nums" style="font-size: var(--font-size-xs); font-weight: 600;">{{ (application.submitted_at|string)[:10] }}</div>
+        </div>
+
+        <span class="badge badge-{{ application.application_status|lower|replace(' ', '-') }}" style="font-size: 14px; padding: 6px 14px;">
+          {{ application.application_status }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Visual Multi-Step Timeline Card -->
+    <div class="cand-card">
+      <h3 class="cand-card-title">Recruitment Pipeline Timeline</h3>
+
+      {% set status = application.application_status %}
+      <div class="timeline-stepper">
+        
+        <!-- Step 1: Application Submitted -->
+        <div class="timeline-step {% if status in ['New', 'Under Review', 'Shortlisted', 'Selected', 'Rejected'] %}completed{% else %}active{% endif %}">
+          <div class="timeline-step-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="timeline-step-title">Submitted</div>
+          <div class="timeline-step-date">{{ (application.submitted_at|string)[:10] }}</div>
+        </div>
+
+        <!-- Step 2: Under Review -->
+        <div class="timeline-step {% if status in ['Shortlisted', 'Selected'] %}completed{% elif status == 'Under Review' %}active{% elif status == 'Rejected' %}completed{% else %}pending{% endif %}">
+          <div class="timeline-step-circle">
+            {% if status in ['Shortlisted', 'Selected', 'Rejected'] %}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            {% else %}
+              2
+            {% endif %}
+          </div>
+          <div class="timeline-step-title">Under Review</div>
+          <div class="timeline-step-date">Document Screening</div>
+        </div>
+
+        <!-- Step 3: Shortlisted -->
+        <div class="timeline-step {% if status == 'Selected' %}completed{% elif status == 'Shortlisted' %}active{% elif status == 'Rejected' %}pending{% else %}pending{% endif %}">
+          <div class="timeline-step-circle">
+            {% if status == 'Selected' %}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            {% else %}
+              3
+            {% endif %}
+          </div>
+          <div class="timeline-step-title">Shortlisted</div>
+          <div class="timeline-step-date">Evaluation Round</div>
+        </div>
+
+        <!-- Step 4: Final Decision -->
+        <div class="timeline-step {% if status == 'Selected' %}completed{% elif status == 'Rejected' %}rejected{% else %}pending{% endif %}">
+          <div class="timeline-step-circle">
+            {% if status == 'Selected' %}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            {% elif status == 'Rejected' %}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            {% else %}
+              4
+            {% endif %}
+          </div>
+          <div class="timeline-step-title">
+            {% if status == 'Selected' %}Selected{% elif status == 'Rejected' %}Application Closed{% else %}Final Decision{% endif %}
+          </div>
+          <div class="timeline-step-date">Outcome</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Official Review Remarks Card -->
+    {% if application.admin_remarks %}
+      <div class="cand-card" style="border-left: 4px solid var(--color-primary);">
+        <h3 class="cand-card-title">Recruiter Remarks &amp; Feedback</h3>
+        <p style="font-size: var(--font-size-sm); color: var(--color-text-main); margin: 0; line-height: 1.6;">
+          {{ application.admin_remarks }}
+        </p>
+      </div>
+    {% endif %}
+
+    <!-- Status Change History Table -->
+    <div class="cand-card">
+      <h3 class="cand-card-title">Status Transition Audit</h3>
+
+      {% if history %}
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          {% for item in history %}
+            <div style="border-left: 2px solid var(--color-border); padding-left: 14px; position: relative;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <span class="badge badge-{{ item.new_status|lower|replace(' ', '-') }}" style="font-size: 11px;">
+                  {{ item.new_status }}
+                </span>
+                <span class="tabular-nums" style="font-size: 11px; color: var(--color-text-subtle);">
+                  {{ (item.created_at|string)[:16] }}
+                </span>
+              </div>
+              {% if item.remarks %}
+                <div style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: 4px;">
+                  {{ item.remarks }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">
+          No status change transitions recorded yet.
+        </div>
+      {% endif %}
+    </div>
+
+  {% endif %}
+
+</div>
+{% endblock %}

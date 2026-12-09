@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Candidate Registration &middot; VAMSA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
+  <style>
+    html {
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+    body {
+      background-color: var(--color-bg);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: var(--space-6) var(--space-4);
+      box-sizing: border-box;
+      font-family: var(--font-family-sans);
+      position: relative;
+      overflow-x: clip;
+      overscroll-behavior-x: none;
+    }
+    .top-right-brand {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--color-primary);
+      letter-spacing: 0.05em;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+    }
+    .auth-header {
+      padding: var(--space-6) var(--space-6) var(--space-4);
+      text-align: center;
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+    .auth-brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      background-color: var(--color-primary);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--space-3);
+    }
+    .auth-title {
+      font-size: var(--font-size-xl);
+      font-weight: 700;
+      color: var(--color-text-main);
+      margin: 0 0 4px;
+    }
+    .auth-subtitle {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-subtle);
+      margin: 0;
+    }
+    .auth-body {
+      padding: var(--space-6);
+    }
+    .auth-form-group {
+      margin-bottom: var(--space-4);
+    }
+    .auth-label {
+      display: block;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-main);
+      margin-bottom: 6px;
+    }
+    .auth-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .auth-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-sm);
+      font-family: inherit;
+      color: var(--color-text-main);
+      background-color: #fff;
+    }
+    .auth-input[type="password"],
+    .auth-input-wrapper:has(.password-toggle-btn) .auth-input {
+      padding-right: 54px;
+    }
+    .auth-input:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: -1px;
+      border-color: var(--color-primary);
+    }
+    .password-toggle-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      padding: 4px;
+      color: var(--color-text-subtle);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      user-select: none;
+    }
+    .password-toggle-btn:hover {
+      color: var(--color-primary);
+    }
+    .auth-submit-btn {
+      width: 100%;
+      padding: 11px;
+      background-color: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: var(--space-2);
+    }
+    .auth-submit-btn:hover {
+      background-color: var(--color-primary-hover);
+    }
+    .auth-submit-btn:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+    .auth-link {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .auth-link:hover {
+      text-decoration: underline;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: var(--space-5);
+      font-size: var(--font-size-xs);
+      color: var(--color-text-subtle);
+      max-width: 100%;
+    }
+    @media (max-width: 600px) {
+      body {
+        justify-content: flex-start;
+        padding: var(--space-4) var(--space-3) var(--space-6);
+      }
+      .top-right-brand {
+        position: static;
+        align-self: flex-end;
+        margin-bottom: var(--space-3);
+      }
+      .auth-header {
+        padding: var(--space-5) var(--space-4) var(--space-4);
+      }
+      .auth-body {
+        padding: var(--space-5) var(--space-4);
+      }
+      .auth-title {
+        font-size: 20px;
+      }
+      .auth-input {
+        font-size: 16px;
+      }
+    }
+    @media (max-width: 360px) {
+      .auth-submit-btn {
+        font-size: 13px;
+        padding: 11px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top-Right VAMSA Brand -->
+  <div class="top-right-brand" aria-label="Company Brand">VAMSA</div>
+
+  <div class="auth-container">
+    <div class="auth-header">
+      <div class="auth-brand-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">VAMSA Candidate Portal</h1>
+      <p class="auth-subtitle">Create Your Candidate Account</p>
+    </div>
+
+    <!-- Flash Notifications -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div style="padding: 12px 20px 0;">
+          {% for category, message in messages %}
+            <div class="form-alert form-alert-{{ category if category != 'error' else 'danger' }}" style="margin-bottom: 8px;">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="auth-body">
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" method="POST" action="{{ url_for('candidate_auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="reg_full_name">Full Name <span style="color: var(--color-danger);">*</span></label>
+          <div class="auth-input-wrapper">
+            <input 
+              type="text" 
+              id="reg_full_name" 
+              name="full_name" 
+              class="auth-input" 
+              placeholder="Your complete official name" 
+              value="{{ (reg_data and reg_data.get('full_name')) or '' }}" 
+              required
+            >
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="reg_mobile">Mobile Number (Primary Account ID) <span style="color: var(--color-danger);">*</span></label>
+          <div class="auth-input-wrapper">
+            <input 
+              type="tel" 
+              id="reg_mobile" 
+              name="mobile" 
+              class="auth-input" 
+              placeholder="10-15 digit mobile number" 
+              value="{{ (reg_data and reg_data.get('mobile')) or '' }}" 
+              autocomplete="tel" 
+              required
+            >
+          </div>
+          <span style="font-size: 11px; color: var(--color-text-subtle); margin-top: 3px; display: block;">Used as your primary candidate account identifier</span>
+        </div>
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="reg_email">Email Address <span style="color: var(--color-text-subtle); font-weight: normal;">(Optional)</span></label>
+          <div class="auth-input-wrapper">
+            <input 
+              type="email" 
+              id="reg_email" 
+              name="email" 
+              class="auth-input" 
+              placeholder="e.g. candidate@example.com" 
+              value="{{ (reg_data and reg_data.get('email')) or '' }}" 
+              autocomplete="email"
+            >
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="reg_password">Create Password <span style="color: var(--color-danger);">*</span></label>
+          <div class="auth-input-wrapper">
+            <input 
+              type="password" 
+              id="reg_password" 
+              name="password" 
+              class="auth-input" 
+              placeholder="Minimum 6 characters" 
+              autocomplete="new-password" 
+              minlength="6" 
+              required
+            >
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg_password', this)">Show</button>
+          </div>
+        </div>
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="reg_confirm_password">Confirm Password <span style="color: var(--color-danger);">*</span></label>
+          <div class="auth-input-wrapper">
+            <input 
+              type="password" 
+              id="reg_confirm_password" 
+              name="confirm_password" 
+              class="auth-input" 
+              placeholder="Re-enter your password" 
+              autocomplete="new-password" 
+              minlength="6" 
+              required
+            >
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg_confirm_password', this)">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="auth-submit-btn">
+          Create Candidate Account &amp; Proceed
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <div class="auth-footer">
+    <div><a href="{{ url_for('applications.index') }}" class="auth-link">&larr; Back to Job Application Form</a></div>
+    <div style="margin-top: 6px;">
+      Staff or Recruiter? <a href="{{ url_for('admin.login') }}" class="auth-link">Administrator Login &rarr;</a>
+    </div>
+  </div>
+
+  <footer style="margin-top: var(--space-4); text-align: center; font-size: var(--font-size-xs); color: var(--color-text-subtle);">
+    &copy; 2026 VAMSA. All rights reserved. &middot; Recruitment &amp; Application Management Platform
+  </footer>
+
+  <script>
+    function togglePasswordVisibility(inputId, btn) {
+      var input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+  </script>
+  {% include "partials/loading_keepalive.html" %}
+</body>
+</html>

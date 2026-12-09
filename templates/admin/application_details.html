@@ -1,0 +1,498 @@
+{% extends "admin/base_admin.html" %}
+
+{% block page_title %}Application Details: {{ application.application_id }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('admin.applications_list') }}" class="btn btn-secondary btn-sm">
+    &larr; Back to Registry
+  </a>
+  <a href="{{ url_for('admin.print_application', app_id=application.id) }}" target="_blank" class="btn btn-secondary btn-sm">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+      <polyline points="6 9 6 2 18 2 18 9"/>
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+      <rect width="12" height="8" x="6" y="14"/>
+    </svg>
+    Print Dossier
+  </a>
+  <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteApplication()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+    </svg>
+    Delete Application
+  </button>
+{% endblock %}
+
+{% block content %}
+<div class="dossier-grid">
+
+  <!-- Left Main Column: Full Candidate Dossier -->
+  <div class="dossier-col">
+
+    <!-- Candidate Header Card -->
+    <div class="table-card dossier-panel-card">
+      <div class="dossier-profile-head">
+        <div style="width: 110px; height: 135px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); overflow: hidden; background: #F8FAFC; flex-shrink: 0;">
+          <img src="{{ url_for('documents.view_photo', app_id=application.id) }}" alt="Candidate Photograph" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src=''; this.alt='No Image';">
+        </div>
+
+        <div style="flex: 1; min-width: 0; width: 100%;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
+            <div style="min-width: 0;">
+              <h1 style="font-size: var(--font-size-xl); font-weight: 700; margin: 0 0 4px; color: var(--color-text-main);">
+                {{ application.full_name }}
+              </h1>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span class="badge badge-{{ application.application_status|lower|replace(' ', '-') }}">
+                  {{ application.application_status }}
+                </span>
+                {% if application.candidate_type == 'Fresher' %}
+                  <span class="badge" style="background-color: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;">Fresher</span>
+                {% else %}
+                  <span class="badge" style="background-color: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;">
+                    Experienced ({{ application.experience_years }} yrs)
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="dossier-id-meta">
+              <span class="tabular-nums" style="font-family: var(--font-family-mono); font-weight: 700; color: var(--color-primary); font-size: var(--font-size-sm);">
+                {{ application.application_id }}
+              </span>
+              <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin-top: 2px;">
+                Submitted: {{ (application.submitted_at|string)[:19] }}
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border-subtle); font-size: var(--font-size-xs); overflow-wrap: anywhere;">
+            <div>
+              <span style="color: var(--color-text-subtle);">Email:</span>
+              <div style="font-weight: 600; color: var(--color-text-main);">{{ application.email }}</div>
+            </div>
+            <div>
+              <span style="color: var(--color-text-subtle);">Mobile:</span>
+              <div style="font-weight: 600; color: var(--color-text-main);">{{ application.mobile }}</div>
+            </div>
+            {% if application.alternate_mobile %}
+              <div>
+                <span style="color: var(--color-text-subtle);">Alternate Mobile:</span>
+                <div style="font-weight: 600; color: var(--color-text-main);">{{ application.alternate_mobile }}</div>
+              </div>
+            {% endif %}
+            <div>
+              <span style="color: var(--color-text-subtle);">Age / Gender:</span>
+              <div style="font-weight: 600; color: var(--color-text-main);">{{ application.age }} yrs / {{ application.gender }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal & Address Details Card -->
+    <div class="table-card dossier-panel-card">
+      <h3 style="font-size: var(--font-size-md); font-weight: 600; margin: 0 0 var(--space-4); border-bottom: 1px solid var(--color-border-subtle); padding-bottom: var(--space-2);">
+        Address & Residential Information
+      </h3>
+
+      <div class="dossier-two-col">
+        <div style="grid-column: 1 / -1;">
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Address Line 1:</div>
+          <div style="font-weight: 500;">{{ application.address_line1 }}</div>
+        </div>
+
+        {% if application.address_line2 %}
+          <div style="grid-column: 1 / -1;">
+            <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Address Line 2:</div>
+            <div style="font-weight: 500;">{{ application.address_line2 }}</div>
+          </div>
+        {% endif %}
+
+        <div>
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">City:</div>
+          <div style="font-weight: 500;">{{ application.city }}</div>
+        </div>
+
+        <div>
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">State:</div>
+          <div style="font-weight: 500;">{{ application.state }}</div>
+        </div>
+
+        <div>
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">PIN / Postal Code:</div>
+          <div style="font-weight: 500;">{{ application.pin }}</div>
+        </div>
+
+        <div>
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Country:</div>
+          <div style="font-weight: 500;">{{ application.country }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Educational Qualification Card -->
+    <div class="table-card dossier-panel-card">
+      <h3 style="font-size: var(--font-size-md); font-weight: 600; margin: 0 0 var(--space-4); border-bottom: 1px solid var(--color-border-subtle); padding-bottom: var(--space-2);">
+        Academic Background
+      </h3>
+
+      <div class="dossier-two-col">
+        <div>
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Highest Qualification:</div>
+          <div style="font-weight: 600; color: var(--color-primary);">
+            {{ application.qualification }}
+            {% if application.other_qualification %} ({{ application.other_qualification }}){% endif %}
+          </div>
+        </div>
+
+        <div>
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Course / Specialization:</div>
+          <div style="font-weight: 500;">{{ application.course or 'Not specified' }}</div>
+        </div>
+
+        <div style="grid-column: 1 / -1;">
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">School / College / University:</div>
+          <div style="font-weight: 500;">{{ application.institution }}</div>
+        </div>
+
+        <div>
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Year of Passing:</div>
+          <div style="font-weight: 500;">{{ application.passing_year }}</div>
+        </div>
+
+        <div>
+          <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Percentage / CGPA:</div>
+          <div style="font-weight: 500;">{{ application.percentage_cgpa or 'N/A' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Professional Experience & Skills Card -->
+    <div class="table-card dossier-panel-card">
+      <h3 style="font-size: var(--font-size-md); font-weight: 600; margin: 0 0 var(--space-4); border-bottom: 1px solid var(--color-border-subtle); padding-bottom: var(--space-2);">
+        Professional Experience & Competencies
+      </h3>
+
+      <div style="margin-bottom: var(--space-4);">
+        <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Candidate Classification:</div>
+        <div style="font-weight: 600;">{{ application.candidate_type }}</div>
+      </div>
+
+      {% if application.candidate_type == 'Experienced' %}
+        <div class="dossier-two-col" style="background: #F8FAFC; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-4); margin-bottom: var(--space-4);">
+          <div>
+            <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Total Experience:</div>
+            <div style="font-weight: 600;">
+              {{ application.experience_years }} Years {% if application.experience_months %}{{ application.experience_months }} Months{% endif %}
+            </div>
+          </div>
+
+          <div>
+            <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Notice Period:</div>
+            <div style="font-weight: 500;">{{ application.notice_period or 'Not specified' }}</div>
+          </div>
+
+          <div>
+            <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Current / Last Company:</div>
+            <div style="font-weight: 500;">{{ application.company_name or 'N/A' }}</div>
+          </div>
+
+          <div>
+            <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 2px;">Current / Last Job Title:</div>
+            <div style="font-weight: 500;">{{ application.job_title or 'N/A' }}</div>
+          </div>
+        </div>
+      {% endif %}
+
+      <div>
+        <div style="color: var(--color-text-subtle); font-size: var(--font-size-xs); margin-bottom: 8px;">Reported Skills:</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          {% for skill in application.skills.split(',') %}
+            {% if skill.strip() %}
+              <span class="badge" style="background-color: #EFF6FF; color: var(--color-primary); border: 1px solid #BFDBFE; font-size: 12px; padding: 4px 10px;">
+                {{ skill.strip() }}
+              </span>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Uploaded Documents Preview Card -->
+    <div class="table-card dossier-panel-card">
+      <h3 style="font-size: var(--font-size-md); font-weight: 600; margin: 0 0 var(--space-4); border-bottom: 1px solid var(--color-border-subtle); padding-bottom: var(--space-2);">
+        Uploaded Documents
+      </h3>
+
+      <div class="dossier-two-col" style="gap: var(--space-5);">
+        
+        <!-- Photograph Document Box -->
+        <div style="border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-4); display: flex; flex-direction: column; justify-content: space-between; min-width: 0;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary); flex-shrink: 0;">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                <circle cx="9" cy="9" r="2"/>
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+              </svg>
+              <strong style="font-size: var(--font-size-sm);">Applicant Photograph</strong>
+            </div>
+            <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin-bottom: 2px; overflow-wrap: anywhere;">
+              {{ application.photo_original_name }}
+            </div>
+            <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">
+              Size: {{ (application.photo_size / 1024)|round(1) }} KB
+            </div>
+          </div>
+
+          <div class="dossier-doc-actions">
+            <a href="{{ url_for('documents.view_photo', app_id=application.id) }}" target="_blank" class="btn btn-secondary btn-sm" style="flex: 1; text-align: center;">
+              View Photo
+            </a>
+            <a href="{{ url_for('documents.download_document', doc_type='photo', app_id=application.id) }}" class="btn btn-outline btn-sm" style="flex: 1; text-align: center;">
+              Download
+            </a>
+          </div>
+        </div>
+
+        <!-- Resume Document Box -->
+        <div style="border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-4); display: flex; flex-direction: column; justify-content: space-between; min-width: 0;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary); flex-shrink: 0;">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <strong style="font-size: var(--font-size-sm);">Applicant Resume / CV</strong>
+            </div>
+            <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin-bottom: 2px; overflow-wrap: anywhere;">
+              {{ application.resume_original_name }}
+            </div>
+            <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle);">
+              Size: {{ (application.resume_size / 1024)|round(1) }} KB
+            </div>
+          </div>
+
+          <div class="dossier-doc-actions">
+            <a href="{{ url_for('documents.view_resume', app_id=application.id) }}" target="_blank" class="btn btn-secondary btn-sm" style="flex: 1; text-align: center;">
+              Preview
+            </a>
+            <a href="{{ url_for('documents.download_document', doc_type='resume', app_id=application.id) }}" class="btn btn-primary btn-sm" style="flex: 1; text-align: center;">
+              Download
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Inline PDF / Document Preview Container if PDF or Image -->
+      {% if 'pdf' in application.resume_mime_type or 'image' in application.resume_mime_type %}
+        <div style="margin-top: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; contain: paint;">
+          <div style="background-color: var(--color-bg-subtle); padding: 8px 12px; font-size: var(--font-size-xs); font-weight: 600; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <span>Resume Document Preview</span>
+            <a href="{{ url_for('documents.view_resume', app_id=application.id) }}" target="_blank" style="color: var(--color-primary); text-decoration: none;">Open in Full Screen &rsaquo;</a>
+          </div>
+          {% if 'pdf' in application.resume_mime_type %}
+            <iframe src="{{ url_for('documents.view_resume', app_id=application.id) }}" class="dossier-preview-frame" title="Resume PDF Preview"></iframe>
+          {% else %}
+            <div style="padding: 16px; text-align: center; background: #fff;">
+              <img src="{{ url_for('documents.view_resume', app_id=application.id) }}" alt="Resume Preview" style="max-width: 100%; max-height: 500px; object-fit: contain;">
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Right Sidebar Column: Status Update & Admin Actions -->
+  <div class="dossier-col">
+
+    <!-- Status & Remarks Form Card -->
+    <div class="table-card dossier-panel-card">
+      <h3 style="font-size: var(--font-size-md); font-weight: 600; margin: 0 0 var(--space-4); border-bottom: 1px solid var(--color-border-subtle); padding-bottom: var(--space-2);">
+        Application Decision
+      </h3>
+
+      <form method="POST" action="{{ url_for('admin.update_status', app_id=application.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div style="margin-bottom: var(--space-4);">
+          <label for="status" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 6px;">
+            Application Status <span style="color: var(--color-danger);">*</span>
+          </label>
+          <select id="status" name="status" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); background: #fff;">
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if application.application_status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="margin-bottom: var(--space-5);">
+          <label for="remarks" style="display: block; font-size: var(--font-size-xs); font-weight: 600; margin-bottom: 6px;">
+            Administrator Remarks
+          </label>
+          <textarea 
+            id="remarks" 
+            name="remarks" 
+            rows="4" 
+            placeholder="Add internal evaluation notes, interview feedback, or screening remarks..."
+            style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-sm); resize: vertical;"
+          >{{ application.admin_remarks or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px; font-weight: 600;">
+          Save Status & Remarks
+        </button>
+      </form>
+    </div>
+
+    <!-- Candidate Portal Access & Edit Lock Control -->
+    <div class="table-card" style="padding: var(--space-5);">
+      <h4 style="font-size: var(--font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-subtle); margin: 0 0 var(--space-3);">
+        Candidate Editing Permissions
+      </h4>
+
+      {% if application.reopened_for_editing %}
+        <div style="background-color: #FEF3C7; border: 1px solid #FCD34D; border-radius: var(--radius-sm); padding: 10px; font-size: var(--font-size-xs); color: #92400E; margin-bottom: 12px;">
+          <strong>Unlocked:</strong> Candidate is currently permitted to edit and resubmit their application from their dashboard.
+        </div>
+      {% else %}
+        <div style="font-size: var(--font-size-xs); color: var(--color-text-subtle); margin-bottom: 12px;">
+          {% if application.application_status in ['Under Review', 'Shortlisted', 'Selected', 'Rejected'] %}
+            Editing is currently <strong>locked</strong> on the candidate dashboard because the application is under review.
+          {% else %}
+            Candidate can currently edit their application.
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('admin.reopen_application', app_id=application.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline btn-sm" style="width: 100%; border-color: var(--color-primary); color: var(--color-primary);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+          </svg>
+          Reopen Application for Candidate Editing
+        </button>
+      </form>
+    </div>
+
+    <!-- Linked Candidate Account Card -->
+    {% if candidate %}
+      <div class="table-card" style="padding: var(--space-5);">
+        <h4 style="font-size: var(--font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-subtle); margin: 0 0 var(--space-3);">
+          Candidate Account
+        </h4>
+        <div style="font-size: var(--font-size-xs); display: flex; flex-direction: column; gap: 8px;">
+          <div class="dossier-kv-row">
+            <span style="color: var(--color-text-subtle);">Candidate ID:</span>
+            <span class="tabular-nums" style="font-weight: 600;">#{{ candidate.id }}</span>
+          </div>
+          <div class="dossier-kv-row">
+            <span style="color: var(--color-text-subtle);">Name:</span>
+            <span style="font-weight: 600;">{{ candidate.full_name }}</span>
+          </div>
+          <div class="dossier-kv-row">
+            <span style="color: var(--color-text-subtle);">Registered Mobile:</span>
+            <span class="tabular-nums">{{ candidate.mobile }}</span>
+          </div>
+          <div class="dossier-kv-row">
+            <span style="color: var(--color-text-subtle);">Account Status:</span>
+            <span class="badge" style="background: #ECFDF5; color: #047857; font-size: 11px;">{{ candidate.status }}</span>
+          </div>
+          <div class="dossier-kv-row">
+            <span style="color: var(--color-text-subtle);">Registered At:</span>
+            <span class="tabular-nums">{{ (candidate.created_at|string)[:16] }}</span>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Status Change History Card -->
+    {% if history %}
+      <div class="table-card" style="padding: var(--space-5);">
+        <h4 style="font-size: var(--font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-subtle); margin: 0 0 var(--space-3);">
+          Status & Activity History
+        </h4>
+        <div style="font-size: var(--font-size-xs); display: flex; flex-direction: column; gap: 10px;">
+          {% for h in history %}
+            <div style="border-left: 2px solid var(--color-primary); padding-left: 8px;">
+              <div class="dossier-kv-row" style="font-weight: 600; color: var(--color-text-main);">
+                <span>{{ h.new_status }}</span>
+                <span class="tabular-nums" style="font-size: 10px; color: var(--color-text-subtle);">{{ (h.created_at|string)[:16] }}</span>
+              </div>
+              {% if h.remarks %}
+                <div style="color: var(--color-text-subtle); margin-top: 2px; font-style: italic;">
+                  "{{ h.remarks }}"
+                </div>
+              {% endif %}
+              {% if h.admin_username %}
+                <div style="color: var(--color-text-subtle); font-size: 10px; margin-top: 2px;">
+                  By Admin: {{ h.admin_username }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Quick Meta Information Card -->
+    <div class="table-card" style="padding: var(--space-5);">
+      <h4 style="font-size: var(--font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-subtle); margin: 0 0 var(--space-3);">
+        Submission Audit
+      </h4>
+
+      <div style="font-size: var(--font-size-xs); display: flex; flex-direction: column; gap: 8px;">
+        <div class="dossier-kv-row">
+          <span style="color: var(--color-text-subtle);">Database ID:</span>
+          <span class="tabular-nums" style="font-weight: 600;">#{{ application.id }}</span>
+        </div>
+        <div class="dossier-kv-row">
+          <span style="color: var(--color-text-subtle);">Reference ID:</span>
+          <span class="tabular-nums" style="font-weight: 600; color: var(--color-primary);">{{ application.application_id }}</span>
+        </div>
+        <div class="dossier-kv-row">
+          <span style="color: var(--color-text-subtle);">Submitted:</span>
+          <span class="tabular-nums">{{ (application.submitted_at|string)[:19] }}</span>
+        </div>
+        <div class="dossier-kv-row">
+          <span style="color: var(--color-text-subtle);">Last Modified:</span>
+          <span class="tabular-nums">{{ (application.updated_at|string)[:19] }}</span>
+        </div>
+        <div class="dossier-kv-row">
+          <span style="color: var(--color-text-subtle);">Consent Given:</span>
+          <span style="color: var(--color-success); font-weight: 600;">Verified (Yes)</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Hidden Delete Form -->
+<form id="deleteApplicationForm" method="POST" action="{{ url_for('admin.delete_application', app_id=application.id) }}" style="display: none;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function confirmDeleteApplication() {
+    var appCode = {{ application.application_id|tojson }};
+    var appName = {{ application.full_name|tojson }};
+    var confirmed = confirm(
+      "Are you sure you want to permanently delete application " + appCode + " for " + appName + "?\n\n" +
+      "This will permanently delete the application record from the database, purge status history, and remove uploaded photograph and resume files from storage.\n\n" +
+      "The candidate account will NOT be affected.\n\n" +
+      "This action is permanent and cannot be undone."
+    );
+    if (confirmed) {
+      document.getElementById('deleteApplicationForm').submit();
+    }
+  }
+</script>
+{% endblock %}

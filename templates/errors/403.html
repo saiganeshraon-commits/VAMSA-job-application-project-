@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>403 – Forbidden</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body class="form-body error-page-body">
+  <div class="error-card-box">
+    <div style="font-size: 42px; font-weight: 800; color: var(--color-warning); margin-bottom: 8px;">403</div>
+    <h1 style="font-size: 20px; font-weight: 700; margin: 0 0 8px;">Access Denied</h1>
+    <p style="color: var(--gform-text-muted); font-size: 14px; margin: 0 0 24px;">
+      {{ error or "Administrator authentication is required to access this resource or document." }}
+    </p>
+    <div class="error-actions-row">
+      <a href="{{ url_for('admin.login') }}" class="btn-submit-app" style="text-decoration: none;">
+        Sign In as Admin
+      </a>
+      <a href="{{ url_for('applications.index') }}" class="btn-clear-form" style="text-decoration: none; border: 1px solid var(--gform-border);">
+        Application Form
+      </a>
+    </div>
+  </div>
+</body>
+</html>

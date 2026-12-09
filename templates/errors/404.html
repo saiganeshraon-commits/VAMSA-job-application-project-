@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>404 – Page Not Found</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
+</head>
+<body class="form-body error-page-body">
+  <div class="error-card-box">
+    <div style="font-size: 42px; font-weight: 800; color: var(--gform-accent); margin-bottom: 8px;">404</div>
+    <h1 style="font-size: 20px; font-weight: 700; margin: 0 0 8px;">Page Not Found</h1>
+    <p style="color: var(--gform-text-muted); font-size: 14px; margin: 0 0 24px;">
+      {{ error or "The requested page or record could not be found." }}
+    </p>
+    <a href="{{ url_for('applications.index') }}" class="btn-submit-app" style="text-decoration: none;">
+      &larr; Back to Application Form
+    </a>
+  </div>
+</body>
+</html>

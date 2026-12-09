@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Application Form</title>
+<style>
+  :root{--brand:#1f5f8b;--bg:#eef3f7;--card:#fff;--ink:#17212b;--muted:#5b6875;--line:#ccd6df;--bad:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:680px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:14px}
+  .head{border-top:8px solid var(--brand)}
+  h1{margin:0 0 4px;font-size:26px} h2{margin:0 0 14px;font-size:18px;color:var(--brand)}
+  p{margin:0;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .full{grid-column:1/-1}
+  label,legend{display:block;font-weight:600;font-size:14px;margin-bottom:4px;padding:0}
+  .req::after{content:" *";color:var(--bad)}
+  input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+  input[readonly]{background:#f1f4f6}
+  input[type=radio],input[type=checkbox]{width:auto;margin-right:6px}
+  fieldset{border:0;padding:0;margin:0;min-width:0}
+  .choices label{display:inline-flex;align-items:center;font-weight:400;margin:6px 18px 0 0}
+  .hint{font-size:13px;color:var(--muted);margin-top:3px}
+  .photo-row{display:flex;gap:16px;align-items:center}
+  .photo-box{width:105px;height:135px;flex:none;border:2px dashed var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:13px;color:var(--muted);text-align:center}
+  .photo-box img{width:100%;height:100%;object-fit:cover}
+  .photo-row>div:last-child{min-width:0;flex:1}
+  button{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:12px 28px;font:inherit;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  .consent{display:flex;align-items:flex-start;font-weight:400;margin-bottom:14px}
+  .consent input{margin-top:5px}
+  #msg{color:var(--bad);margin-top:10px;font-weight:600}
+  #preview-note{background:#fff4d6;border:1px solid #e0b64b;color:#4d3800;border-radius:8px;padding:10px 14px;margin-bottom:14px}
+  .trap{position:absolute;left:-9999px}
+  [hidden]{display:none!important}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div id="preview-note" hidden><b>Preview mode:</b> you can try the form, but nothing is saved or sent.</div>
+
+  <form id="form">
+    <div class="card head">
+      <h1>Job Application Form</h1>
+      <p>Fields marked * are required.</p>
+    </div>
+
+    <section class="card">
+      <h2>Your photo</h2>
+      <div class="photo-row">
+        <div class="photo-box" id="photoBox">Photo preview</div>
+        <div>
+          <label class="req" for="photo">Upload passport-size photo</label>
+          <input type="file" id="photo" accept=".jpg,.jpeg,.png" required>
+          <div class="hint">JPG or PNG, up to 2 MB</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Personal details</h2>
+      <div class="grid">
+        <div class="full"><label class="req" for="fullName">Full name</label><input id="fullName" autocomplete="name" maxlength="100" required></div>
+        <div><label class="req" for="dob">Date of birth</label><input type="date" id="dob" required></div>
+        <div><label for="age">Age</label><input id="age" readonly placeholder="Filled from date of birth"></div>
+        <fieldset class="full choices"><legend class="req">Gender</legend>
+          <label><input type="radio" name="gender" value="Female" required>Female</label>
+          <label><input type="radio" name="gender" value="Male">Male</label>
+          <label><input type="radio" name="gender" value="Other">Other</label>
+          <label><input type="radio" name="gender" value="Prefer not to say">Prefer not to say</label>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Contact details</h2>
+      <div class="grid">
+        <div class="full"><label class="req" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
+        <div><label class="req" for="mobile">Mobile number</label><input type="tel" id="mobile" autocomplete="tel" placeholder="+91 98765 43210" required></div>
+        <div><label for="altMobile">Alternate number</label><input type="tel" id="altMobile"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Address</h2>
+      <div class="grid">
+        <div class="full"><label class="req" for="address">House no., street, area</label><textarea id="address" rows="2" maxlength="500" required></textarea></div>
+        <div><label class="req" for="city">City</label><input id="city" required></div>
+        <div><label class="req" for="state">State</label><input id="state" required></div>
+        <div><label class="req" for="pin">PIN / postal code</label><input id="pin" maxlength="12" pattern="[A-Za-z0-9 \-]{3,12}" required></div>
+        <div><label class="req" for="country">Country</label><input id="country" value="India" required></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Qualification</h2>
+      <div class="grid">
+        <div><label class="req" for="qualification">Highest qualification</label>
+          <select id="qualification" required><option value="">Select</option><option>10th</option><option>12th / Intermediate</option><option>ITI / Diploma</option><option>Bachelor's degree</option><option>Master's degree</option><option>Doctorate</option><option>Other</option></select></div>
+        <div><label for="course">Course / specialisation</label><input id="course" placeholder="e.g. B.Tech Computer Science"></div>
+        <div><label for="college">College / university</label><input id="college"></div>
+        <div><label for="passYear">Year of passing</label><input type="number" id="passYear" min="1960" max="2035"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Experience and skills</h2>
+      <div class="grid">
+        <fieldset class="full choices"><legend class="req">Are you a fresher or experienced?</legend>
+          <label><input type="radio" name="expType" value="Fresher" required>Fresher</label>
+          <label><input type="radio" name="expType" value="Experienced">Experienced</label>
+        </fieldset>
+        <div class="full" id="yearsWrap" hidden><label class="req" for="expYears">How many years of experience?</label>
+          <input type="number" id="expYears" min="0.1" max="66" step="0.1">
+          <div class="hint">Decimals are fine, e.g. 2.5</div></div>
+        <div class="full"><label class="req" for="skills">Skills</label><textarea id="skills" rows="3" maxlength="1000" placeholder="e.g. Excel, Java, Communication" required></textarea>
+          <div class="hint">Separate skills with commas</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Resume</h2>
+      <label class="req" for="resume">Upload your resume</label>
+      <input type="file" id="resume" accept=".pdf,.doc,.docx" required>
+      <div class="hint">PDF, DOC or DOCX, up to 5 MB</div>
+    </section>
+
+    <div class="trap" aria-hidden="true"><input id="website" tabindex="-1" autocomplete="off"></div>
+
+    <section class="card">
+      <label class="consent"><input type="checkbox" id="consent" required><span>I confirm these details are correct, and I agree to their use for processing my job application.</span></label>
+      <button type="submit" id="submitBtn">Submit application</button>
+      <div id="msg" role="alert"></div>
+    </section>
+  </form>
+
+  <div class="card head" id="done" hidden tabindex="-1">
+    <h1 id="doneTitle">Application submitted</h1>
+    <p id="doneText"></p>
+    <p style="margin-top:14px"><button type="button" onclick="location.reload()" id="again">Submit another response</button></p>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var live = typeof google !== 'undefined' && google.script && google.script.run;
+  if (!live) $('preview-note').hidden = false;
+
+  var RULES = {
+    photo: { types: ['jpg', 'jpeg', 'png'], max: 2, label: 'Photo' },
+    resume: { types: ['pdf', 'doc', 'docx'], max: 5, label: 'Resume' }
+  };
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var t = new Date();
+  $('dob').max = (t.getFullYear() - 18) + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+  $('dob').min = (t.getFullYear() - 80) + '-01-01';
+
+  function ageFrom(v) {
+    if (!v) return '';
+    var p = v.split('-').map(Number), now = new Date();
+    var a = now.getFullYear() - p[0];
+    if (now.getMonth() + 1 < p[1] || (now.getMonth() + 1 === p[1] && now.getDate() < p[2])) a--;
+    return a >= 0 && a < 130 ? a : '';
+  }
+  $('dob').addEventListener('input', function () {
+    var a = ageFrom(this.value);
+    $('age').value = a;
+    this.setCustomValidity(a !== '' && (a < 18 || a > 80) ? 'Applicants must be 18 to 80 years old.' : '');
+  });
+
+  ['mobile', 'altMobile'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      var v = this.value.trim(), n = v.replace(/\D/g, '').length;
+      var ok = !v || (/^\+?[\d\s\-()]+$/.test(v) && n >= 10 && n <= 15);
+      this.setCustomValidity(ok ? '' : 'Enter a valid number with 10 to 15 digits.');
+    });
+  });
+
+  document.querySelectorAll('input[name=expType]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      var exp = this.value === 'Experienced';
+      $('yearsWrap').hidden = !exp;
+      $('expYears').required = exp;
+      if (!exp) $('expYears').value = '';
+    });
+  });
+
+  var photoUrl;
+  Object.keys(RULES).forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      var file = this.files[0], r = RULES[id], error = '';
+      if (file) {
+        if (r.types.indexOf(file.name.split('.').pop().toLowerCase()) === -1) error = r.label + ' must be ' + r.types.join(', ').toUpperCase() + '.';
+        else if (file.size > r.max * 1048576) error = r.label + ' must be ' + r.max + ' MB or smaller.';
+      }
+      this.setCustomValidity(error);
+      if (error) this.reportValidity();
+      if (id === 'photo') {
+        if (photoUrl) URL.revokeObjectURL(photoUrl);
+        $('photoBox').textContent = 'Photo preview';
+        if (file && !error) {
+          var img = document.createElement('img');
+          photoUrl = URL.createObjectURL(file);
+          img.src = photoUrl; img.alt = 'Your selected photo';
+          $('photoBox').textContent = '';
+          $('photoBox').appendChild(img);
+        }
+      }
+    });
+  });
+
+  function readFile(id) {
+    return new Promise(function (resolve, reject) {
+      var file = $(id).files[0], reader = new FileReader();
+      reader.onload = function () { resolve({ name: file.name, data: reader.result.split(',')[1] }); };
+      reader.onerror = function () { reject(new Error('Could not read ' + file.name)); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function finish(title, text) {
+    $('form').hidden = true;
+    $('done').hidden = false;
+    $('doneTitle').textContent = title;
+    $('doneText').textContent = text;
+    $('done').focus();
+    window.scrollTo(0, 0);
+  }
+  function fail(err) {
+    $('submitBtn').disabled = false;
+    $('submitBtn').textContent = 'Submit application';
+    $('msg').textContent = (err && err.message) || 'Something went wrong. Please try again.';
+  }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('msg').textContent = '';
+    var blank = Array.prototype.find.call($('form').querySelectorAll('input[required]:not([type=file]):not([type=radio]):not([type=checkbox]),textarea[required]'),
+      function (el) { return !el.value.trim(); });
+    if (blank) { blank.value = ''; blank.reportValidity(); return; }
+    var years = Number($('expYears').value);
+    if ($('expYears').required && years > Number($('age').value) - 14) {
+      fail(new Error('Years of experience is too high for your age.')); return;
+    }
+    $('submitBtn').disabled = true;
+    $('submitBtn').textContent = 'Submitting...';
+
+    var data = {};
+    ['fullName', 'dob', 'email', 'mobile', 'altMobile', 'address', 'city', 'state', 'pin', 'country',
+     'qualification', 'course', 'college', 'passYear', 'expYears', 'skills', 'website'].forEach(function (id) { data[id] = $(id).value.trim(); });
+    data.gender = document.querySelector('input[name=gender]:checked').value;
+    data.expType = document.querySelector('input[name=expType]:checked').value;
+    data.consent = $('consent').checked;
+
+    Promise.all([readFile('photo'), readFile('resume')]).then(function (files) {
+      data.photo = files[0]; data.resume = files[1];
+      if (!live) {
+        $('again').textContent = 'Try the form again';
+        finish('Preview complete', 'All checks passed. Nothing was saved because this is a preview.');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function (res) { finish('Application submitted', 'Thank you. Your application ID is ' + res.id + '.'); })
+        .withFailureHandler(fail)
+        .submitApplication(data);
+    }).catch(fail);
+  });
+})();
+</script>
+</body>
+</html>

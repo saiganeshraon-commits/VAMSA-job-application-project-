@@ -1,0 +1,206 @@
+/* Hallmark · modern-minimal · VAMSA Loading, Cold-Start & Submission UI */
+
+:root {
+  --loader-backdrop: #F4F6FA;
+  --loader-surface: #FAFBFD;
+  --loader-border: var(--color-border, #E2E6EE);
+  --loader-primary: var(--color-primary, #1D4ED8);
+  --loader-accent: var(--color-accent, #4338CA);
+  --loader-primary-soft: var(--color-primary-subtle, #EFF4FF);
+  --loader-text: var(--color-text-main, #111827);
+  --loader-muted: var(--color-text-muted, #4B5563);
+  --loader-track: var(--color-surface-sunken, #E4E7ED);
+  --loader-shadow: var(--shadow-lg, 0 10px 15px -3px rgba(17, 24, 39, 0.08));
+  --loader-radius: var(--radius-lg, 14px);
+  --loader-font: var(--font-family-sans, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+}
+
+.vamsa-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: var(--loader-backdrop);
+  font-family: var(--loader-font);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease-out, visibility 0.24s ease-out;
+}
+
+.vamsa-loader-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.vamsa-loader-overlay[hidden] {
+  display: none;
+}
+
+.vamsa-loader-panel {
+  width: 100%;
+  max-width: 380px;
+  background-color: var(--loader-surface);
+  border: 1px solid var(--loader-border);
+  border-radius: var(--loader-radius);
+  box-shadow: var(--loader-shadow);
+  padding: 28px 24px;
+  text-align: center;
+  box-sizing: border-box;
+  transform: translateY(0) scale(1);
+  transition: transform 0.24s ease-out;
+}
+
+.vamsa-loader-emblem {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background-color: var(--loader-primary-soft);
+  color: var(--loader-primary);
+}
+
+.vamsa-briefcase-icon {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.vamsa-loader-brand {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--loader-primary);
+  letter-spacing: 0.04em;
+  margin: 0 0 8px;
+}
+
+.vamsa-loader-heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--loader-text);
+  margin: 0 0 12px;
+}
+
+/* Native <progress> bar per modern-web-guidance */
+.vamsa-progress-wrap {
+  width: 100%;
+  margin: 0 0 12px;
+}
+
+progress.vamsa-progress {
+  appearance: none;
+  border: 0 solid transparent;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  overflow: clip;
+  background-color: var(--loader-track);
+  display: block;
+  container-type: inline-size;
+  --progress-indeterminate-size: 32%;
+  --progress-indeterminate-duration: 1.5s;
+}
+
+progress.vamsa-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.vamsa-progress::-webkit-progress-value {
+  background-color: var(--loader-primary);
+  border-radius: 9999px;
+  transition: inline-size 0.28s ease-out;
+}
+
+progress.vamsa-progress::-moz-progress-bar {
+  background-color: var(--loader-primary);
+  border-radius: 9999px;
+  transition: inline-size 0.28s ease-out;
+}
+
+progress.vamsa-progress:indeterminate {
+  --progress-animation: vamsa-progress-slide var(--progress-indeterminate-duration) infinite linear;
+}
+
+progress.vamsa-progress:indeterminate::-webkit-progress-value {
+  margin-right: auto;
+  animation: var(--progress-animation);
+}
+
+progress.vamsa-progress:indeterminate::-moz-progress-bar {
+  margin-right: auto;
+  animation: var(--progress-animation);
+}
+
+.vamsa-loader-message {
+  font-size: 13px;
+  color: var(--loader-muted);
+  margin: 0;
+  min-height: 20px;
+  line-height: 1.45;
+}
+
+.vamsa-loader-subnote {
+  font-size: 11px;
+  color: var(--loader-muted);
+  margin: 12px 0 0;
+}
+
+/* Compositor-only motion */
+@keyframes vamsa-briefcase-float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.04);
+  }
+}
+
+@keyframes vamsa-progress-slide {
+  from, to {
+    inline-size: var(--progress-indeterminate-size);
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vamsa-loader-overlay.is-visible .vamsa-briefcase-icon {
+    animation: vamsa-briefcase-float 1.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.vamsa-progress {
+    --progress-indeterminate-duration: 10s;
+  }
+  .vamsa-loader-overlay,
+  .vamsa-loader-panel {
+    transition-duration: 0.15s;
+  }
+}
+
+@media (forced-colors: active) {
+  progress.vamsa-progress {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background-color: Canvas;
+  }
+  progress.vamsa-progress::-webkit-progress-value {
+    background-color: Highlight;
+  }
+  progress.vamsa-progress::-moz-progress-bar {
+    background-color: Highlight;
+  }
+}
